@@ -1,5 +1,5 @@
 /* Marsa – service worker: tiene l’app in memoria per usarla anche senza rete. */
-var CACHE = 'marsa-v41';
+var CACHE = 'marsa-v42';
 var FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/style.css', 'js/version.js', 'js/contenuti.js', 'js/percorso.js', 'js/percorso_b.js', 'js/arrivo.js', 'js/tecniche.js', 'js/giornata.js', 'js/giornata_temi.js', 'js/accettare.js', 'js/litigi.js', 'js/coppia.js', 'js/ciclo.js', 'js/notifiche.js', 'js/app.js',
@@ -152,6 +152,11 @@ function testoNotifica(d, avviso) {
   return 'La serata di oggi ti aspetta, con calma.';
 }
 
+function etichettaNotifica(d) {
+  var o = d.getHours();
+  return 'marsa-' + (o < 5 ? 'notte' : o < 12 ? 'mattina' : o < 18 ? 'pomeriggio' : 'sera');
+}
+
 self.addEventListener('push', function (e) {
   /* una push deve sempre mostrare una notifica (iOS lo pretende): anche se qualcosa va storto, un testo c’è */
   var url = new URL('./#stasera', self.registration.scope).href;
@@ -160,7 +165,9 @@ self.addEventListener('push', function (e) {
       body: testoNotifica(new Date(), avviso),
       icon: 'icons/icon-192.png',
       badge: 'icons/icon-192.png',
-      tag: 'marsa-momento',
+      /* un'etichetta per momento: la notifica del pomeriggio non sostituisce in silenzio quella del mattino (iOS non rinnova l'avviso) */
+      tag: etichettaNotifica(new Date()),
+      renotify: true,
       data: { url: url }
     });
   }));
