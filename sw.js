@@ -1,5 +1,5 @@
 /* Marsa – service worker: tiene l’app in memoria per usarla anche senza rete. */
-var CACHE = 'marsa-v42';
+var CACHE = 'marsa-v43';
 var FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/style.css', 'js/version.js', 'js/contenuti.js', 'js/percorso.js', 'js/percorso_b.js', 'js/arrivo.js', 'js/tecniche.js', 'js/giornata.js', 'js/giornata_temi.js', 'js/accettare.js', 'js/litigi.js', 'js/coppia.js', 'js/ciclo.js', 'js/notifiche.js', 'js/app.js',
@@ -154,7 +154,7 @@ function testoNotifica(d, avviso) {
 
 function etichettaNotifica(d) {
   var o = d.getHours();
-  return 'marsa-' + (o < 5 ? 'notte' : o < 12 ? 'mattina' : o < 18 ? 'pomeriggio' : 'sera');
+  return 'marsa-' + dataDi(d) + '-' + (o < 5 ? 'notte' : o < 12 ? 'mattina' : o < 18 ? 'pomeriggio' : 'sera');
 }
 
 self.addEventListener('push', function (e) {
@@ -165,7 +165,7 @@ self.addEventListener('push', function (e) {
       body: testoNotifica(new Date(), avviso),
       icon: 'icons/icon-192.png',
       badge: 'icons/icon-192.png',
-      /* un'etichetta per momento: la notifica del pomeriggio non sostituisce in silenzio quella del mattino (iOS non rinnova l'avviso) */
+      /* un'etichetta per giorno e momento: iOS ignora renotify e un'etichetta ripetuta sostituisce in silenzio quella del giorno prima */
       tag: etichettaNotifica(new Date()),
       renotify: true,
       data: { url: url }
