@@ -2038,7 +2038,7 @@
   var CACHE_LONT = 'lontananza-avviso';
   var LONT_DEF = {
     prima: '{nome} sta per partire: {quando}. Da quel momento, ogni giorno qui troverai una busta.',
-    busta: { chiusa: 'La busta di {nome} per questo giorno è ancora chiusa.', apri: 'Apri la busta', sos: 'Una busta di {nome} per quando è dura' },
+    busta: { chiusa: 'La busta di {nome} per questo giorno è ancora chiusa.', oggi: 'C’è una busta per te, oggi.', oggiLei: '{nome} ti ha lasciato una busta per oggi.', passata: 'C’è una busta, ancora da aprire.', passataLei: 'C’è una busta di {nome}, ancora da aprire.', apri: 'Apri la busta', sos: 'Una busta di {nome} per quando è dura' },
     fineSettimana: {
       titolo: 'Prima del fine settimana', testo: 'Nel modello GET il fine settimana e il tempo vuoto sono i momenti più delicati.',
       rimando: 'Pianifica sabato e domenica in Diario GET', sogliaTitolo: 'Com’è la tua soglia stasera?', sogliaIntro: ''
@@ -2090,6 +2090,12 @@
     var el = tag === 'audio'
       ? h('audio', { controls: true, preload: 'metadata', class: 'lont-media' })
       : h('video', { controls: true, playsinline: true, preload: 'metadata', class: 'lont-media' });
+    if (tag === 'video') LO.leggiMedia(nome + '.poster').then(function (pb) {   /* l'anteprima, se il pacchetto la porta */
+      if (!pb) return;
+      var pu = URL.createObjectURL(pb);
+      urls.push(pu);
+      el.poster = pu;
+    });
     LO.leggiMedia(nome).then(function (b) {
       if (!b) {
         if (el.parentNode) el.parentNode.replaceChild(h('p', { class: 'small', text: 'Questo file non c’è nel pacchetto.' }), el);
@@ -2129,7 +2135,10 @@
     var box = h('div', { class: 'lont-busta lont-' + st }, h('p', { class: 'sotto', text: dataLunga(b.data) }));
     if (st === 'aperta') { box.appendChild(lontContenuto(b.testo, b.audio, b.video, urls, b.nota, b.immagine)); return box; }
     /* con la sola nota il testo non nomina lei: non è un messaggio suo */
-    box.appendChild(h('p', { text: LO.soloNota(b) ? 'Questa busta è per un altro giorno. Per ora resta chiusa.' : lontSost(T.busta.chiusa, pk, dataLunga(b.data)) }));
+    /* il testo «per un altro giorno» è solo per le buste future; oggi e nei giorni passati una riga calda, con il nome solo se c'è la voce di lei */
+    var lei = !LO.soloNota(b);
+    box.appendChild(h('p', { text: st === 'futura' ? (lei ? lontSost(T.busta.chiusa, pk, dataLunga(b.data)) : 'Questa busta è per un altro giorno. Per ora resta chiusa.')
+      : lontSost(b.data === now.d ? (lei ? T.busta.oggiLei : T.busta.oggi) : (lei ? T.busta.passataLei : T.busta.passata), pk, dataLunga(b.data)) }));
     if (st === 'da-aprire') box.appendChild(h('button', { class: 'btn', type: 'button', text: b.data === now.d ? T.busta.apri : 'Apri la busta', onclick: function () {
       var a = lontAperte();
       if (a.indexOf(b.data) < 0) a.push(b.data);
@@ -2146,7 +2155,7 @@
     var box = h('div', { class: 'lont-rotta' },
       h('h3', { text: r.luogo || 'Oggi' }),
       r.testo ? h('p', { class: 'lont-testo', text: r.testo }) : null,
-      h('p', { class: 'small', text: 'Lì sono le ' + LO.oraLi(now, r.differenza) + '.' }));
+      r.differenza !== 0 ? h('p', { class: 'small', text: 'Lì sono le ' + LO.oraLi(now, r.differenza) + '.' }) : null);
     var t = LO.tappaInCorso(r, now);
     if (t) box.appendChild(h('p', { class: 'lont-tappa' }, h('b', { text: t.ora + ' · ' }), t.testo, h('span', { class: 'lont-ora-it', text: ' · ora italiana' })));
     return box;
@@ -2329,8 +2338,8 @@
     LO.leggiContenitore(file).then(function (c) {
       var pk = LO.pulisci(c.pacchetto);
       if (!pk) throw new Error('Questo non sembra un pacchetto di Lontananza (formato non riconosciuto).');
-      var nomi = LO.nomiMedia(pk), presenti = c.file.filter(function (f) { return nomi.indexOf(f.nome) >= 0; });
-      var mancano = nomi.length - presenti.length;
+      var nomi = LO.nomiMedia(pk), presenti = c.file.filter(function (f) { return nomi.indexOf(f.nome) >= 0 || (/\.poster$/.test(f.nome) && nomi.indexOf(f.nome.slice(0, -7)) >= 0); });
+      var mancano = nomi.filter(function (n) { return !c.file.some(function (f) { return f.nome === n; }); }).length;
       return LO.salvaMedia(presenti).then(null, function () {
         throw new Error('Non sono riuscita a salvare i file: forse non c’è abbastanza spazio su questo telefono.');
       }).then(function () {
