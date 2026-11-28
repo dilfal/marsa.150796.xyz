@@ -2099,8 +2099,21 @@
     return el;
   }
   /* testo, audio e video sono la voce di lei; la nota è di Marsa (psicoeducativa), sotto i media, con la sua etichetta */
-  function lontContenuto(testoBusta, audio, video, urls, nota) {
+  /* l'immagine in testa alla busta aperta: a tutta larghezza, decorativa, senza caricamento pigro (dentro i dialog il lazy non funziona su iPhone) */
+  function lontImmagine(nome, urls) {
+    var box = h('div', { class: 'fascia fascia-piccola lont-immagine', 'aria-hidden': 'true' }), img = h('img', { alt: '', width: '1200', height: '600', decoding: 'async' });
+    box.appendChild(img);
+    LO.leggiMedia(nome).then(function (b) {
+      if (!b) { if (box.parentNode) box.parentNode.removeChild(box); return; }
+      var u = URL.createObjectURL(b);
+      urls.push(u);
+      img.src = u;
+    });
+    return box;
+  }
+  function lontContenuto(testoBusta, audio, video, urls, nota, immagine) {
     var box = h('div', { class: 'lont-contenuto' });
+    if (immagine) box.appendChild(lontImmagine(immagine, urls));
     if (testoBusta) box.appendChild(h('div', { class: 'lont-testo', text: testoBusta }));
     if (audio) box.appendChild(lontMedia('audio', audio, urls));
     if (video) box.appendChild(lontMedia('video', video, urls));
@@ -2111,7 +2124,7 @@
   function lontBusta(pk, b, aperte, now, urls, ridisegna) {
     var st = LO.statoBusta(pk, b.data, aperte, now), T = lontTesti();
     var box = h('div', { class: 'lont-busta lont-' + st }, h('p', { class: 'sotto', text: dataLunga(b.data) }));
-    if (st === 'aperta') { box.appendChild(lontContenuto(b.testo, b.audio, b.video, urls, b.nota)); return box; }
+    if (st === 'aperta') { box.appendChild(lontContenuto(b.testo, b.audio, b.video, urls, b.nota, b.immagine)); return box; }
     /* con la sola nota il testo non nomina lei: non è un messaggio suo */
     box.appendChild(h('p', { text: LO.soloNota(b) ? 'Questa busta è per un altro giorno. Per ora resta chiusa.' : lontSost(T.busta.chiusa, pk, dataLunga(b.data)) }));
     if (st === 'da-aprire') box.appendChild(h('button', { class: 'btn', type: 'button', text: T.busta.apri, onclick: function () {
@@ -2298,7 +2311,7 @@
     if (!pk || !pk.sos || !LO.nelPeriodo(pk, LO.adesso(new Date()))) return;
     var T = lontTesti(), corpo = h('div', { class: 'lont-sos-corpo', hidden: true }), fatto = false;
     var b = h('button', { class: 'btn btn-ghost btn-block', type: 'button', id: 'dura-sos-btn', 'aria-expanded': 'false', text: lontSost(LO.soloNota(pk.sos) ? T.busta.sos.replace(/ di \{nome\}/, '') : T.busta.sos, pk, ''), onclick: function () {
-      if (!fatto) { corpo.appendChild(lontContenuto(pk.sos.testo, pk.sos.audio, pk.sos.video, LONT_URLS_SOS, pk.sos.nota)); fatto = true; }
+      if (!fatto) { corpo.appendChild(lontContenuto(pk.sos.testo, pk.sos.audio, pk.sos.video, LONT_URLS_SOS, pk.sos.nota, pk.sos.immagine)); fatto = true; }
       corpo.hidden = !corpo.hidden;
       b.setAttribute('aria-expanded', corpo.hidden ? 'false' : 'true');
     } });

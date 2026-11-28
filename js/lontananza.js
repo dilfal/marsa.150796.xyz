@@ -62,7 +62,7 @@
   }
   function pulisciSos(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-    var s = { testo: testo(raw.testo, MAX_TESTO), nota: testo(raw.nota, MAX_NOTA_BUSTA), audio: nomeFile(raw.audio), video: nomeFile(raw.video) };
+    var s = { testo: testo(raw.testo, MAX_TESTO), nota: testo(raw.nota, MAX_NOTA_BUSTA), audio: nomeFile(raw.audio), video: nomeFile(raw.video), immagine: nomeFile(raw.immagine) };
     return s.testo || s.nota || s.audio || s.video ? s : null;
   }
   /* il pacchetto intero; qualunque cosa non quadri → null (la funzione resta spenta) */
@@ -83,7 +83,7 @@
     visti = {};
     (Array.isArray(raw.buste) ? raw.buste : []).forEach(function (b) {
       if (!b || typeof b !== 'object' || buste.length >= MAX_BUSTE || gg(b.data) === null || visti[b.data]) return;
-      var x = { data: b.data, testo: testo(b.testo, MAX_TESTO), nota: testo(b.nota, MAX_NOTA_BUSTA), audio: nomeFile(b.audio), video: nomeFile(b.video) };
+      var x = { data: b.data, testo: testo(b.testo, MAX_TESTO), nota: testo(b.nota, MAX_NOTA_BUSTA), audio: nomeFile(b.audio), video: nomeFile(b.video), immagine: nomeFile(b.immagine) };
       if (!x.testo && !x.nota && !x.audio && !x.video) return;   /* una busta vuota non esiste */
       visti[b.data] = 1;
       buste.push(x);
@@ -182,8 +182,8 @@
   function nomiMedia(pk) {
     var v = {}, out = [];
     function add(n) { if (n && !v[n]) { v[n] = 1; out.push(n); } }
-    pk.buste.forEach(function (b) { add(b.audio); add(b.video); });
-    if (pk.sos) { add(pk.sos.audio); add(pk.sos.video); }
+    pk.buste.forEach(function (b) { add(b.audio); add(b.video); add(b.immagine); });
+    if (pk.sos) { add(pk.sos.audio); add(pk.sos.video); add(pk.sos.immagine); }
     return out;
   }
 
@@ -226,7 +226,7 @@
           var f = head.file[k];
           if (!f || typeof f.nome !== 'string' || !f.nome || typeof f.inizio !== 'number' || typeof f.lunghezza !== 'number' ||
               f.inizio < 0 || f.lunghezza <= 0 || dati + f.inizio + f.lunghezza > blob.size) return errore('Il file è incompleto o rovinato.');
-          var tipo = typeof f.tipo === 'string' && /^(audio|video)\/[a-z0-9.+-]+$/i.test(f.tipo) ? f.tipo : 'application/octet-stream';
+          var tipo = typeof f.tipo === 'string' && /^(audio|video|image)\/[a-z0-9.+-]+$/i.test(f.tipo) ? f.tipo : 'application/octet-stream';
           file.push({ nome: f.nome, tipo: tipo, blob: blob.slice(dati + f.inizio, dati + f.inizio + f.lunghezza, tipo) });
         }
         return { pacchetto: head.pacchetto, file: file };
