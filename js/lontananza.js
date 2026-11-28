@@ -8,8 +8,8 @@
 
   var FORMATO = 'marsa-lontananza-1';
   var SEGNALI = ['buono', 'poco', 'nessuno'];
-  var MAX_ROTTA = 60, MAX_BUSTE = 60, MAX_TAPPE = 24, MAX_APERTE = 400, MAX_NOTE = 400, MAX_RACCONTARE = 300;
-  var MAX_NOTA_BUSTA = 1200, MAX_TESTO = 4000, MAX_RACCONTO = 1000, MAX_NOTA = 2000;
+  var MAX_ROTTA = 60, MAX_BUSTE = 60, MAX_TAPPE = 24, MAX_APERTE = 400, MAX_NOTE = 400;
+  var MAX_NOTA_BUSTA = 1200, MAX_TESTO = 4000, MAX_NOTA = 2000;
   var MAX_INTESTAZIONE = 2 * 1024 * 1024;     /* intestazione del contenitore .marsa */
   var MAX_JSON = 2 * 1024 * 1024;             /* pacchetto di solo JSON */
   var DB_NOME = 'marsa-lontananza', DB_STORE = 'media';
@@ -111,16 +111,6 @@
     });
     return out;
   }
-  function pulisciRaccontare(raw) {
-    var out = [];
-    (Array.isArray(raw) ? raw : []).forEach(function (r) {
-      if (!r || typeof r !== 'object' || out.length >= MAX_RACCONTARE || gg(r.data) === null) return;
-      var t = testo(r.testo, MAX_RACCONTO);
-      if (t) out.push({ data: r.data, testo: t });
-    });
-    return out;
-  }
-
   /* ---------- tempi ---------- */
   /* 'prima' (prima di inizio) · 'durante' (da inizio al giorno dopo fine) · 'nulla' (fra la fine e il ritorno) · 'dopo' (dal ritorno in poi) */
   function fase(pk, now) {
@@ -316,9 +306,9 @@
   }
 
   var Lontananza = {
-    FORMATO: FORMATO, MAX_RACCONTO: MAX_RACCONTO, MAX_NOTA: MAX_NOTA,
+    FORMATO: FORMATO, MAX_NOTA: MAX_NOTA,
     gg: gg, data: data, ora: ora, momento: momento, adesso: adesso,
-    pulisci: pulisci, pulisciAperte: pulisciAperte, pulisciNote: pulisciNote, pulisciRaccontare: pulisciRaccontare,
+    pulisci: pulisci, pulisciAperte: pulisciAperte, pulisciNote: pulisciNote,
     fase: fase, nelPeriodo: nelPeriodo, bustaDel: bustaDel, apribile: apribile, statoBusta: statoBusta, soloNota: soloNota, rottaDi: rottaDi,
     oraLi: oraLi, tappaInCorso: tappaInCorso, indiceSera: indiceSera, avviso: avviso, nomiMedia: nomiMedia,
     leggiContenitore: leggiContenitore, salvaMedia: salvaMedia, leggiMedia: leggiMedia, svuotaMedia: svuotaMedia, eliminaDB: eliminaDB

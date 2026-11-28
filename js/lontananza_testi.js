@@ -1,4 +1,4 @@
-/* Marsa – «Lontananza»: i testi delle quattordici sere in cui {nome} è lontana, con poca rete.
+/* Marsa – «Lontananza»: i testi delle quattordici sere in cui {nome} è lontana, con le sue sere da attraversare.
    Testi generici (nessun luogo, nessuna data, nessun nome): `{nome}` è sostituito a runtime.
    Parafrasi originali dalle fonti cliniche (Bowlby, Linehan, Young e colleghi, Bateman e Fonagy, Lachkar): nessun passo è copiato.
    `fonte` è mostrata in piccolo in fondo alla sera. Indice 0 = prima sera, la sera della partenza. */
@@ -42,30 +42,30 @@ window.Marsa.SereLontananza = [
     fonte: 'Young, Klosko e Weishaar, Schema Therapy; Schema Therapy with Couples'
   },
   {
-    titolo: 'Verificare i fatti quando un messaggio tarda',
+    titolo: 'Quando la mente corre',
     sotto: 'Che cosa so, che cosa penso, che cos’altro può essere.',
     testo: [
       'Nella DBT c’è un’abilità che si chiama «verificare i fatti» (Check the facts): quando un’emozione è forte, la mente parte con una storia, e la storia sembra la realtà. Prima di crederle, la si controlla.',
-      'Con poca rete, un messaggio che tarda è quasi la regola. Il fatto è uno solo: il messaggio non è arrivato. Tutto il resto, «si è dimenticata di me», «si sta allontanando», è un’interpretazione.',
+      'Stasera può essere un pensiero che ti preoccupa, su {nome} o su di voi: «e se le succede qualcosa», «e se si sta allontanando». Il fatto è quello che potresti dimostrare a un’estranea. Tutto il resto è un’interpretazione.',
       'Le interpretazioni non sono vietate. Sono solo una delle spiegazioni possibili, e di solito non la più probabile.'
     ],
     pratica: [
+      'Scegli un pensiero che ti preoccupa e scrivilo.',
       'Scrivi il fatto, in una riga, senza aggettivi.',
       'Scrivi che cosa stai pensando che significhi.',
-      'Trova altre tre spiegazioni possibili, anche noiose: niente rete, batteria scarica, una giornata lunga.',
-      'Chiediti: se un’amica mi raccontasse questa cosa, che cosa le direi?',
-      'Guarda come si è mosso l’emozione.'
+      'Trova altre tre spiegazioni possibili, anche semplici e noiose.',
+      'Chiediti: se un’amica mi raccontasse questa cosa, che cosa le direi? Poi guarda come si è mosso il corpo.'
     ],
     campo: { etichetta: 'Il fatto è…', aiuto: 'E che cosa mi sto raccontando? Quali altre spiegazioni ci sono?' },
     fonte: 'Marsha Linehan, DBT Skills Training Handouts: regolazione delle emozioni'
   },
   {
-    titolo: 'Forse pensa a te anche quando non scrive',
+    titolo: 'Forse pensa a te in questo momento',
     sotto: 'Tre ipotesi, nessuna certezza.',
     testo: [
       'La terapia basata sulla mentalizzazione (Bateman e Fonagy) parte da un’idea semplice: gli altri hanno una mente, e noi la vediamo solo da fuori. Possiamo fare delle ipotesi su che cosa stanno vivendo, ma non leggerla con certezza.',
-      'Quando {nome} non scrive, la mente tende a riempire il vuoto con un’idea sola e dolorosa. Provare ad avere più ipotesi, contemporaneamente, allarga il campo.',
-      'Una di queste ipotesi può essere: sta facendo strada, è stanca, pensa a me e non ha segnale. Non è una bugia confortante: è una delle possibilità vere.'
+      'Stasera prova a immaginare {nome}: dove può essere, che cosa vede, che cosa sente nel corpo, che cosa sta guardando. Fai più ipotesi insieme: allargano il campo, invece di stringerlo su un’idea sola.',
+      'Una di queste ipotesi può essere: è presa da quello che sta vivendo, è stanca, e ogni tanto pensa a te. Non è una bugia confortante: è una delle possibilità vere.'
     ],
     pratica: [
       'Immagina {nome} in questo momento: dov’è, che cosa fa, che cosa sente nel corpo.',
@@ -78,32 +78,32 @@ window.Marsa.SereLontananza = [
     fonte: 'Bateman e Fonagy, Mentalization-Based Treatment'
   },
   {
-    titolo: 'Prepararsi ai giorni con poco segnale',
+    titolo: 'Prepararsi a una sera difficile',
     sotto: 'Immagina il momento difficile, e decidi prima che cosa farai.',
     testo: [
       'Nella DBT si chiama «Cope ahead», cioè «affrontare in anticipo». Si sceglie una situazione difficile che sai che arriverà, la si immagina con cura, e si decide già adesso come ti comporterai.',
-      'Qui la situazione è facile da prevedere: ci saranno giorni con poco o niente segnale, e ci sarà un momento, magari la sera, in cui la mancanza si farà acuta.',
+      'Qui la situazione è facile da prevedere: ci sarà una sera, magari più di una, in cui la mancanza di {nome} peserà di più, e il corpo si farà piccolo e teso.',
       'Non serve prevedere tutto. Basta un piano piccolo e vero, scritto adesso che stai bene abbastanza da pensarci.'
     ],
     pratica: [
-      'Immagina il momento più difficile dei prossimi giorni: ora, luogo, che cosa senti.',
+      'Immagina la sera più difficile dei prossimi giorni: ora, luogo, che cosa senti.',
       'Scegli due cose concrete che farai: una per il corpo, una per la mente.',
       'Immaginati mentre le fai, con calma, e vedi come finisce.',
       'Scrivi il piano in una riga e tienilo dove lo ritrovi.'
     ],
-    campo: { etichetta: 'Se arriva il momento difficile, io…', aiuto: 'Una cosa per il corpo, una per la mente.' },
+    campo: { etichetta: 'Se arriva la sera difficile, io…', aiuto: 'Una cosa per il corpo, una per la mente.' },
     fonte: 'Marsha Linehan, DBT Skills Training Handouts: Cope Ahead'
   },
   {
-    titolo: 'Il silenzio non è un messaggio',
-    sotto: 'Il silenzio è un posto, non un messaggio.',
+    titolo: 'Accettare la distanza',
+    sotto: 'Smettere di litigare con un fatto che non puoi cambiare.',
     testo: [
-      'Quando non senti {nome}, il silenzio sembra dirti qualcosa. Ma il silenzio è un luogo dove lei è, senza rete, senza telefono, con il suo respiro e i suoi passi. Non è una risposta rivolta a te.',
-      'Accettare con radicalità, in questo caso, vuol dire: «Adesso non c’è segnale. È così.» Non significa che ti piaccia, né che non ti manchi. Significa smettere di litigare con un fatto che non puoi cambiare.',
-      'Il dolore resta, ma si toglie il secondo strato: la lotta contro la realtà.'
+      'Quando {nome} è lontana, una parte di te continua a protestare: «non dovrebbe essere così», «non è giusto». È comprensibile. Ma ogni protesta contro un fatto che non puoi cambiare aggiunge dolore al dolore.',
+      'Accettare con radicalità, in questo caso, vuol dire: «Adesso siamo lontane. È così.» Non significa che ti piaccia, né che non ti manchi. Significa smettere di litigare con la realtà, e usare quella forza per prenderti cura di te.',
+      'Il dolore resta, ma si toglie il secondo strato: la lotta.'
     ],
     pratica: [
-      'Dì ad alta voce: «Non c’è segnale. È così.»',
+      'Dì ad alta voce: «Adesso siamo lontane. È così.»',
       'Nota dove nel corpo si stringe la lotta: spalle, mascella, stomaco.',
       'Ammorbidisci quel punto, anche solo un po’.',
       'Aggiungi: «Mi manca, ed è comprensibile.»',
@@ -140,7 +140,7 @@ window.Marsa.SereLontananza = [
     ],
     pratica: [
       'Vista: guarda qualcosa di bello, per un minuto.',
-      'Udito: una musica calma o il silenzio della stanza.',
+      'Udito: una musica calma o i rumori morbidi della stanza.',
       'Olfatto: l’oggetto che la ricorda, o un tè.',
       'Tatto: una coperta, acqua tiepida sulle mani.',
       'Resta con uno solo, il più piacevole, per due minuti.'
@@ -170,7 +170,7 @@ window.Marsa.SereLontananza = [
     sotto: 'Non è sbagliato sentirla. Si può scegliere che cosa farne.',
     testo: [
       'A volte la mancanza diventa una spinta: scrivere a raffica, chiamare dieci volte, chiedere di nuovo se va tutto bene. Nelle coppie succede spesso uno schema che Lachkar descrive: più una cerca, più l’altra si ritira, e più l’altra si ritira, più si cerca.',
-      'Non c’è niente da giudicare. La spinta è paura che cerca sollievo. Ma con poca rete, i messaggi a raffica rischiano di arrivare tutti insieme, pesanti.',
+      'Non c’è niente da giudicare. La spinta è paura che cerca sollievo. Ma i messaggi a raffica rischiano di arrivare tutti insieme, pesanti.',
       'L’azione opposta, nella DBT, è fare con calma il contrario di quello che l’impulso chiede: aspettare, e fare una cosa gentile verso di te.'
     ],
     pratica: [
@@ -195,24 +195,24 @@ window.Marsa.SereLontananza = [
       'Scrivi i nomi di due o tre persone che potresti contattare.',
       'Scegline una, e decidi come: messaggio, chiamata, invito.',
       'Scrivile adesso, con una frase semplice: «Ti va di sentirci?»',
-      'Se non ti risponde subito, non è un segnale su di te: prova con un’altra.'
+      'Se non ti risponde subito, non dice niente su di te: prova con un’altra.'
     ],
     campo: { etichetta: 'Le persone vicine a cui posso scrivere', aiuto: 'Anche solo due nomi.' },
     fonte: 'Marsha Linehan, DBT Skills Training Handouts: efficacia interpersonale'
   },
   {
-    titolo: 'Quando torna il segnale',
-    sotto: 'Accogli il messaggio, e di’ che cosa è mancato.',
+    titolo: 'Quando vi sentite',
+    sotto: 'Accogliere un contatto, quando c’è, e dire che cosa è mancato.',
     testo: [
-      'Quando arriva un messaggio di {nome} dopo giorni di silenzio, possono succedere due cose: sollievo, o rabbia che esce fuori. Tutte e due sono normali, e anche tutte e due insieme.',
-      'Se la rabbia c’è, nominala per te prima di rispondere. Poi puoi dire che cosa ti è mancato, senza accusare: «Mi è mancato sentirti» è una frase che apre, mentre «Sei sparita» chiude.',
+      'Non si sa se, né quando, vi sentirete: qui non c’è niente da aspettare. Ma se capita un contatto con {nome}, una telefonata o un messaggio, possono succedere due cose: sollievo, o una rabbia che esce fuori. Tutte e due sono normali, e anche tutte e due insieme.',
+      'Se la rabbia c’è, nominala per te prima di rispondere. Poi puoi dire che cosa ti è mancato, senza accusare: «Mi è mancato sentirti» è una frase che apre, mentre «Te ne sei dimenticata» chiude.',
       'La DBT offre due guide: GIVE, per restare in relazione (gentile, interessata, che convalida, con tono rilassato), e un DEAR MAN morbido per chiedere quello che ti serve.'
     ],
     pratica: [
       'Respira prima di rispondere.',
-      'Comincia da qualcosa di vero e caldo: «Che bello leggerti.»',
+      'Comincia da qualcosa di vero e caldo: «Che bello sentirti.»',
       'Di’ che cosa ti è mancato, in prima persona.',
-      'Chiedi una cosa piccola: un messaggio breve a una certa ora, se possibile.',
+      'Chiedi una cosa piccola, che ti farebbe bene.',
       'Chiudi con un grazie.'
     ],
     campo: { etichetta: 'Che cosa mi è mancato e che cosa vorrei dirle', aiuto: 'Scrivilo in prima persona, con parole gentili.' },
@@ -241,12 +241,12 @@ window.Marsa.SereLontananza = [
     testo: [
       'Sono passate quattordici sere. Alcune leggere, altre pesanti, tutte attraversate. Quello che hai fatto non è poco: hai tenuto un legame vivo da lontano, senza che fosse sempre confermato.',
       'Bowlby direbbe che la base sicura si è dimostrata tale: lei è partita, ha esplorato, e torna. E anche tu hai esplorato, un pezzo di te che non conoscevi.',
-      'Tra le cose che hai scritto in questi giorni, e quelle che hai pensato, ce ne sono alcune da raccontare a {nome}.'
+      'Tra quello che hai scritto e pensato in questi giorni, qualcosa potrà tornarti utile, e qualcosa potrai tenere solo per te: va bene tutte e due.'
     ],
     pratica: [
-      'Rileggi le «Cose da raccontarle» che hai messo da parte.',
-      'Scegli le tre che ti stanno più a cuore.',
-      'Pensa a una cosa che vuoi dirle e una che vuoi sentirti dire.',
+      'Rileggi qualche riga di quello che hai scritto in questi giorni.',
+      'Scegli le tre cose che ti stanno più a cuore.',
+      'Pensa a una cosa che vorresti dirle e una che vorresti sentirti dire.',
       'Concediti un respiro lungo: ce l’hai fatta.'
     ],
     campo: null,
@@ -256,21 +256,11 @@ window.Marsa.SereLontananza = [
 
 window.Marsa.LontananzaTesti = {
   prima: 'Hai importato il pacchetto prima dell’inizio. La prima busta si apre {quando}: fino ad allora non c’è niente da fare, solo da sapere che è pronta.',
-  segnale: {
-    buono: 'Oggi c’è segnale: bene, godilo senza metterci aspettative extra. Può cambiare, e va bene lo stesso.',
-    poco: 'Oggi il segnale è poco. Un messaggio che tarda è quasi sempre la rete, non un messaggio su di te.',
-    nessuno: 'Oggi non c’è segnale. Il silenzio è il posto dove {nome} si trova, non te. Non dice niente su di voi.'
-  },
   busta: {
     chiusa: 'Questa busta è per un altro giorno: {nome} l’ha preparata per quando sarà il momento. Per ora resta chiusa.',
     apri: 'Apri la busta di oggi',
     sos: 'Una busta di {nome} per quando la senti lontanissima'
   },
-  raccontare: {
-    titolo: 'Cose da raccontarle',
-    aiuto: 'Quando ti viene in mente qualcosa che vorresti dire a {nome}, scrivilo qui. Lo leggerete insieme quando torna.',
-    vuoto: 'Ancora niente. Quando ti viene un pensiero per lei, mettilo qui: così non lo perdi.'
-  },
   ritorno: 'Oggi {nome} torna. Qualunque cosa succeda nel primo incontro, goffa o dolce, va bene. Prenditi il tempo che serve.',
-  dopo: 'Quando vi sentite pronte, leggete insieme le cose da raccontarle: possono essere un buon modo per ricominciare a parlare.'
+  dopo: 'Le buste che hai aperto restano qui, da rileggere quando vuoi.'
 };
