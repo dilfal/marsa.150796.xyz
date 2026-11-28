@@ -41,7 +41,7 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--bg); overscroll-behavior-y: none; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); overscroll-behavior-y: none; touch-action: manipulation; }
 body {
   margin: 0;
   background: var(--bg);
