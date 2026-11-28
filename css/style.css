@@ -428,3 +428,7 @@ dialog::backdrop { background: rgba(5,4,10,.7); }
 .lont-sos { margin: 0 0 14px; }
 .lont-sos-corpo { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--card2); }
 .lont-sos[hidden], .lont-sos-corpo[hidden] { display: none; }
+
+.lont-nota { margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.lont-nota .sotto { margin: 0 0 6px; }
+.lont-nota .lont-testo { margin: 0; }
