@@ -433,3 +433,10 @@ dialog::backdrop { background: rgba(5,4,10,.7); }
 .lont-anteprima .small { margin: 0; }
 video.lont-media { max-height: 60vh; object-fit: contain; margin-left: auto; margin-right: auto; }
 .lont-nota .lont-testo { margin: 0; }
+
+.lont-fine-sett { margin: 14px 0 4px; padding: 12px 14px; border-radius: 12px; background: var(--card2); }
+.lont-fine-sett h3 { margin: 0 0 6px; }
+.lont-soglia-titolo { margin: 12px 0 4px; font-size: 1rem; }
+.lont-soglia { margin: 8px 0 4px; padding-left: 18px; }
+.lont-soglia li { margin: 0 0 6px; line-height: 1.5; }
+.lont-rimando, .lont-get { margin: 10px 0 0; }

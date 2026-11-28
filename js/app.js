@@ -2039,6 +2039,10 @@
   var LONT_DEF = {
     prima: '{nome} sta per partire: {quando}. Da quel momento, ogni giorno qui troverai una busta.',
     busta: { chiusa: 'La busta di {nome} per questo giorno è ancora chiusa.', apri: 'Apri la busta', sos: 'Una busta di {nome} per quando è dura' },
+    fineSettimana: {
+      titolo: 'Prima del fine settimana', testo: 'Nel modello GET il fine settimana e il tempo vuoto sono i momenti più delicati.',
+      rimando: 'Pianifica sabato e domenica in Diario GET', sogliaTitolo: 'Com’è la tua soglia stasera?', sogliaIntro: ''
+    },
     ritorno: '{nome} torna {quando}.',
     dopo: 'Le buste che hai aperto restano qui, da rileggere quando vuoi.'
   };
@@ -2051,7 +2055,8 @@
     var T = A.LontananzaTesti || {}, o = {};
     Object.keys(LONT_DEF).forEach(function (k) {
       var d = LONT_DEF[k], t = T[k];
-      if (typeof d === 'string') o[k] = typeof t === 'string' && t ? t : d;
+      if (k === 'fineSettimana') { o[k] = {}; Object.keys(d).forEach(function (j) { o[k][j] = t && typeof t[j] === 'string' && t[j] ? t[j] : d[j]; }); o[k].soglia = t && Array.isArray(t.soglia) ? t.soglia : []; }
+      else if (typeof d === 'string') o[k] = typeof t === 'string' && t ? t : d;
       else { o[k] = {}; Object.keys(d).forEach(function (j) { o[k][j] = t && typeof t[j] === 'string' && t[j] ? t[j] : d[j]; }); }
     });
     return o;
@@ -2146,6 +2151,25 @@
     if (t) box.appendChild(h('p', { class: 'lont-tappa' }, h('b', { text: t.ora + ' · ' }), t.testo, h('span', { class: 'lont-ora-it', text: ' · ora italiana' })));
     return box;
   }
+  /* il venerdì, nel periodo: Pianificazione di Diario GET per il fine settimana; solo il primo venerdì anche le quattro voci della soglia (da guardare, niente da compilare) */
+  function lontFineSettimana(pk, now) {
+    var v = LO.venerdi(pk, now);
+    if (!v) return null;
+    var T = lontTesti().fineSettimana, box = h('div', { class: 'lont-fine-sett', 'data-lont': 'fine-settimana' },
+      h('h3', { text: T.titolo }), h('p', { text: lontSost(T.testo, pk, '') }));
+    if (v === 'primo' && T.soglia.length) {
+      var ul = h('ul', { class: 'lont-soglia' });
+      T.soglia.forEach(function (x) {
+        if (x && typeof x === 'object') ul.appendChild(h('li', null, h('b', { text: lontSost(String(x.titolo || ''), pk, '') + ': ' }), lontSost(String(x.azione || ''), pk, '')));
+      });
+      box.appendChild(h('h4', { class: 'lont-soglia-titolo', text: T.sogliaTitolo }));
+      if (T.sogliaIntro) box.appendChild(h('p', { class: 'small', text: lontSost(T.sogliaIntro, pk, '') }));
+      box.appendChild(ul);
+    }
+    var r = rimandoGet('pian', T.rimando);
+    if (r) box.appendChild(h('p', { class: 'lont-rimando' }, r));
+    return box;
+  }
   /* la scheda principale: titolo, busta di oggi, rotta di oggi, elenco dei giorni; prima e dopo il periodo, il solo testo del momento */
   function lontScheda(pk) {
     var box = h('div', { class: 'card lont', 'data-lont': 'scheda' }), urls = lontNuovaLista();
@@ -2159,6 +2183,8 @@
       if (f === 'prima') { box.appendChild(h('p', { text: lontSost(T.prima, pk, lontQuando(pk.inizio)) })); return true; }
       if (f === 'dopo') {
         box.appendChild(h('p', { text: lontSost(T.dopo, pk, lontQuando(pk.ritorno)) }));
+        var ultima = LO.nelPeriodo(pk, now) ? LO.bustaDel(pk, now.d) : null;   /* una busta dopo la fine (fino a fine + 1) si apre nel suo giorno */
+        if (ultima) box.appendChild(lontBusta(pk, ultima, lontAperte(), now, urls, riempi));
         box.appendChild(h('div', { class: 'row-btns' }, h('a', { class: 'btn btn-ghost', href: '#lontananza', text: 'Rileggi le buste' })));
         return true;
       }
@@ -2169,6 +2195,8 @@
       if (oggi) box.appendChild(lontBusta(pk, oggi, aperte, now, urls, riempi));
       var rt = lontRotta(pk, now);
       if (rt) box.appendChild(rt);
+      var fs = lontFineSettimana(pk, now);
+      if (fs) box.appendChild(fs);
       if (pk.buste.length) {
         var corpo = h('div', { class: 'acc-body' });
         pk.buste.forEach(function (b) {
@@ -2231,6 +2259,8 @@
     var vv = lontVai(s.vai);
     if (vv) card.appendChild(vv);
     if (s.fonte) card.appendChild(h('p', { class: 'fonte', text: 'Fonti: ' + sost(String(s.fonte)) }));
+    var gt = s.get && typeof s.get === 'object' ? rimandoGet(s.get.vai, sost(String(s.get.testo || ''))) : null;   /* crisi sventata: in fondo alla sera intera */
+    if (gt) card.appendChild(h('p', { class: 'lont-get' }, gt));
     return card;
   }
   /* in cima alla pagina iniziale: la scheda e la sera (la sera solo da inizio al giorno dopo fine) */
@@ -2242,7 +2272,7 @@
     var sc = lontScheda(pk);
     if (sc) wrap.appendChild(sc);
     var f = LO.fase(pk, LO.adesso(new Date()));
-    if (f === 'durante') { var se = lontSera(pk); if (se) wrap.appendChild(se); }
+    if (f === 'durante' && LO.adesso(new Date()).g <= LO.gg(pk.fine)) { var se = lontSera(pk); if (se) wrap.appendChild(se); }   /* niente sera il giorno dopo la fine */
     return wrap.firstChild ? wrap : null;
   }
   /* la pagina #lontananza: le buste aperte, da rileggere */

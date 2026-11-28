@@ -159,6 +159,14 @@
     var i = now.g - gg(pk.inizio.slice(0, 10));
     return i < 0 ? 0 : Math.min(i, quante - 1);
   }
+  /* giorno della settimana di un «AAAA-MM-GG» (0 = domenica) */
+  function giornoSettimana(d) { var n = gg(d); return n === null ? null : (n + 4) % 7; }
+  /* il venerdì dentro il periodo (da inizio a fine + 1): 'primo' il primo venerdì del periodo, 'altro' i successivi, null in ogni altro giorno */
+  function venerdi(pk, now) {
+    if (!nelPeriodo(pk, now) || giornoSettimana(now.d) !== 5) return null;
+    var i0 = gg(pk.inizio.slice(0, 10)), primo = i0 + ((5 - giornoSettimana(pk.inizio.slice(0, 10)) + 7) % 7);
+    return now.g === primo ? 'primo' : 'altro';
+  }
   /* una busta (o la SOS) con la sola nota di Marsa: niente testo, audio o video, quindi non è un messaggio di lei */
   function soloNota(b) { return !!b && !b.testo && !b.audio && !b.video && !!b.nota; }
   /* il piccolo record per il service worker: solo nome, periodo e date delle buste ancora chiuse */
@@ -309,7 +317,7 @@
     FORMATO: FORMATO, MAX_NOTA: MAX_NOTA,
     gg: gg, data: data, ora: ora, momento: momento, adesso: adesso,
     pulisci: pulisci, pulisciAperte: pulisciAperte, pulisciNote: pulisciNote,
-    fase: fase, nelPeriodo: nelPeriodo, bustaDel: bustaDel, apribile: apribile, statoBusta: statoBusta, soloNota: soloNota, rottaDi: rottaDi,
+    fase: fase, nelPeriodo: nelPeriodo, bustaDel: bustaDel, apribile: apribile, statoBusta: statoBusta, soloNota: soloNota, giornoSettimana: giornoSettimana, venerdi: venerdi, rottaDi: rottaDi,
     oraLi: oraLi, tappaInCorso: tappaInCorso, indiceSera: indiceSera, avviso: avviso, nomiMedia: nomiMedia,
     leggiContenitore: leggiContenitore, salvaMedia: salvaMedia, leggiMedia: leggiMedia, svuotaMedia: svuotaMedia, eliminaDB: eliminaDB
   };

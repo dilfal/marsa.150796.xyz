@@ -57,7 +57,8 @@ window.Marsa.SereLontananza = [
       'Chiediti: se un’amica mi raccontasse questa cosa, che cosa le direi? Poi guarda come si è mosso il corpo.'
     ],
     campo: { etichetta: 'Il fatto è…', aiuto: 'E che cosa mi sto raccontando? Quali altre spiegazioni ci sono?' },
-    fonte: 'Marsha Linehan, DBT Skills Training Handouts: regolazione delle emozioni'
+    fonte: 'Marsha Linehan, DBT Skills Training Handouts: regolazione delle emozioni',
+    get: { vai: 'crisi', testo: 'Se oggi hai attraversato un momento difficile senza agire, segnala come crisi sventata nella Scheda Crisi: che cosa ti ha fermata?' }
   },
   {
     titolo: 'Forse pensa a te in questo momento',
@@ -146,7 +147,8 @@ window.Marsa.SereLontananza = [
       'Resta con uno solo, il più piacevole, per due minuti.'
     ],
     campo: { etichetta: 'Che cosa mi calma di più', aiuto: 'Quale senso, e quale cosa precisa?' },
-    fonte: 'Marsha Linehan, DBT Skills Training Handouts: tolleranza della sofferenza'
+    fonte: 'Marsha Linehan, DBT Skills Training Handouts: tolleranza della sofferenza',
+    get: { vai: 'crisi', testo: 'Se oggi il corpo ti ha portata sull’orlo di una crisi e non ci sei caduta, segnala come crisi sventata nella Scheda Crisi: che cosa ti ha fermata?' }
   },
   {
     titolo: 'Metà strada',
@@ -181,7 +183,8 @@ window.Marsa.SereLontananza = [
       'Poi rileggi: se serve, manda un solo messaggio, breve e caldo.'
     ],
     campo: { etichetta: 'Il messaggio che avrei voluto mandare', aiuto: 'Scrivilo qui, senza mandarlo. Poi guarda come lo senti dopo.' },
-    fonte: 'Marsha Linehan, DBT Skills Training Handouts: azione opposta; Joan Lachkar, terapia di coppia'
+    fonte: 'Marsha Linehan, DBT Skills Training Handouts: azione opposta; Joan Lachkar, terapia di coppia',
+    get: { vai: 'crisi', testo: 'Se oggi hai sentito la spinta e non hai agito, segnala come crisi sventata nella Scheda Crisi: che cosa ti ha fermata?' }
   },
   {
     titolo: 'Non sei sola',
@@ -250,7 +253,8 @@ window.Marsa.SereLontananza = [
       'Concediti un respiro lungo: ce l’hai fatta.'
     ],
     campo: null,
-    fonte: 'John Bowlby, Una base sicura'
+    fonte: 'John Bowlby, Una base sicura',
+    get: { vai: 'crisi', testo: 'Guarda nella Scheda Crisi quante crisi hai sventato in questi giorni: per il GET ognuna è un progresso.' }
   }
 ];
 
@@ -260,6 +264,19 @@ window.Marsa.LontananzaTesti = {
     chiusa: 'Questa busta è per un altro giorno: {nome} l’ha preparata per quando sarà il momento. Per ora resta chiusa.',
     apri: 'Apri la busta di oggi',
     sos: 'Una busta di {nome} per quando la senti lontanissima'
+  },
+  fineSettimana: {
+    titolo: 'Prima del fine settimana',
+    testo: 'Nel modello GET il fine settimana e il tempo vuoto sono i momenti più delicati: senza gli impegni della settimana, la mancanza di {nome} trova più spazio. Prepararsi prima aiuta più che improvvisare poi.',
+    rimando: 'Pianifica sabato e domenica in Diario GET',
+    sogliaTitolo: 'Com’è la tua soglia stasera?',
+    sogliaIntro: 'La soglia è quanto reggi prima che un’emozione ti travolga, e si abbassa con i fattori di vulnerabilità. Guarda queste quattro voci, senza compilare niente: dove senti la soglia più bassa, fai la piccola azione accanto.',
+    soglia: [
+      { titolo: 'Sonno', azione: 'Se hai dormito poco, stasera spegni gli schermi un’ora prima.' },
+      { titolo: 'Fame e pasti', azione: 'Se hai saltato un pasto, mangia adesso qualcosa di vero, anche piccolo.' },
+      { titolo: 'Tempo vuoto', azione: 'Se sabato o domenica sono vuoti, metti in ognuno una cosa con un orario.' },
+      { titolo: 'Una giornata pesante', azione: 'Se la giornata è stata pesante, scegli una cosa che ti dà sollievo e falla prima di dormire.' }
+    ]
   },
   ritorno: 'Oggi {nome} torna. Qualunque cosa succeda nel primo incontro, goffa o dolce, va bene. Prenditi il tempo che serve.',
   dopo: 'Le buste che hai aperto restano qui, da rileggere quando vuoi.'
