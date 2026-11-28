@@ -41,7 +41,7 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); overscroll-behavior-y: none; }
 body {
   margin: 0;
   background: var(--bg);
@@ -51,6 +51,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
 }
 h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.25; margin: 0 0 .5em; }
 h1 { font-size: 1.75rem; }
@@ -129,7 +130,8 @@ main { max-width: 640px; margin: 0 auto; padding: 8px max(16px, env(safe-area-in
 /* campi */
 /* iPhone: tocco rapido senza zoom o ritardo, niente selezione di testo sui tasti, campi senza ombra interna */
 button, a, summary { touch-action: manipulation; }
-button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button, .top, .tabs, summary, label, .icon-btn, .momento { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img { -webkit-touch-callout: none; -webkit-user-drag: none; }
 input[type=text], input[type=tel], textarea { -webkit-appearance: none; appearance: none; }
 input[type=text], input[type=tel], textarea {
   width: 100%; font: inherit; color: var(--text);
@@ -144,6 +146,7 @@ select {
   -webkit-appearance: none; appearance: none; flex: 1; width: 100%; font: inherit; color: var(--text);
   background: var(--bg2); border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 14px; min-height: 48px;
 }
+input, textarea, select { font-size: max(16px, 1em); }
 textarea { min-height: 84px; resize: vertical; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
 label.campo { display: block; font-weight: 600; margin: 16px 0 6px; }
@@ -450,3 +453,11 @@ video.lont-media { max-height: 60vh; object-fit: contain; margin-left: auto; mar
 .lont-riga-futura { opacity: .65; }
 .lont-dettaglio { margin: 8px 0 0; }
 .lont-dettaglio[hidden] { display: none; }
+
+/* app installata: striscia scura dietro la status bar (black-translucent, icone bianche) leggibile anche nel tema giorno */
+@media (display-mode: standalone) {
+  body::before {
+    content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top);
+    background: #14131c; z-index: 30; pointer-events: none;
+  }
+}
