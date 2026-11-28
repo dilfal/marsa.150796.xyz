@@ -52,7 +52,15 @@
       <a class="btn btn-ghost" href="#parole">Le emozioni, una per una</a>
       <a class="btn btn-ghost" href="#accettare">L’accettazione radicale, spiegata piano</a>
       <a class="btn btn-ghost" href="#litigi">Quando litighiamo, spiegato piano</a>
+      <a class="btn btn-ghost" id="sere-lontananza" href="#lontananza" hidden>Lontananza: le buste e le cose da raccontare</a>
     </div>
+  </section>
+
+  <!-- ================= LONTANANZA (solo con un pacchetto importato) ================= -->
+  <section class="view" id="v-lontananza" hidden>
+    <h1>Lontananza</h1>
+    <p class="lede">Le buste che hai aperto, da rileggere quando vuoi, e le cose che vuoi raccontare quando vi ritrovate.</p>
+    <div id="lont-pagina"></div>
   </section>
 
   <!-- ================= L’ACCETTAZIONE RADICALE (da consultare, senza rispondere a niente) ================= -->
@@ -130,6 +138,7 @@
     </div>
     <p class="lede">Va bene così: sei venuta qui. Facciamo una cosa alla volta, adesso. Non devi risolvere niente adesso.</p>
     <p class="avviso" id="dura-ciclo" hidden></p>
+    <div class="lont-sos" id="dura-sos" hidden></div>
 
     <details class="acc" open>
       <summary>Respira (due minuti)</summary>
@@ -272,6 +281,15 @@
       <button class="btn btn-block" id="profilo-conferma" type="button">Importa</button>
     </div>
     <p class="small" id="profilo-hint" role="status" aria-live="polite"></p>
+    <h3>Lontananza</h3>
+    <p class="small" id="lont-stato">Nessun pacchetto importato.</p>
+    <p class="small">Se chi è lontano per un periodo ti ha preparato un pacchetto di buste (un file «.marsa»), importalo qui: resta solo su questo telefono, senza invio.</p>
+    <div class="row-btns">
+      <label class="btn btn-ghost" for="lont-file" id="lont-file-etichetta">Importa il pacchetto</label>
+      <input id="lont-file" class="sr" type="file">
+      <button class="btn btn-ghost" id="lont-rimuovi" type="button" hidden>Rimuovi il pacchetto</button>
+    </div>
+    <p class="small" id="lont-hint" role="status" aria-live="polite"></p>
     <h3>Notifiche</h3>
     <p class="small" id="notif-nosupporto" hidden>Per ricevere le notifiche su iPhone, aggiungi prima Marsa alla schermata Home (Condividi, poi «Aggiungi alla schermata Home») e aprila da lì.</p>
     <div id="notif-box">
@@ -376,6 +394,8 @@
 <script src="js/litigi.js"></script>
 <script src="js/coppia.js"></script>
 <script src="js/ciclo.js"></script>
+<script src="js/lontananza_testi.js"></script>
+<script src="js/lontananza.js"></script>
 <script src="js/notifiche.js"></script>
 <script src="js/app.js"></script>
 </body>

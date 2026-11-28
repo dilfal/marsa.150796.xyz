@@ -1,8 +1,8 @@
 /* Marsa – service worker: tiene l’app in memoria per usarla anche senza rete. */
-var CACHE = 'marsa-v43';
+var CACHE = 'marsa-v44';
 var FILES = [
   './', 'index.html', 'manifest.webmanifest',
-  'css/style.css', 'js/version.js', 'js/contenuti.js', 'js/percorso.js', 'js/percorso_b.js', 'js/arrivo.js', 'js/tecniche.js', 'js/giornata.js', 'js/giornata_temi.js', 'js/accettare.js', 'js/litigi.js', 'js/coppia.js', 'js/ciclo.js', 'js/notifiche.js', 'js/app.js',
+  'css/style.css', 'js/version.js', 'js/contenuti.js', 'js/percorso.js', 'js/percorso_b.js', 'js/arrivo.js', 'js/tecniche.js', 'js/giornata.js', 'js/giornata_temi.js', 'js/accettare.js', 'js/litigi.js', 'js/coppia.js', 'js/ciclo.js', 'js/lontananza_testi.js', 'js/lontananza.js', 'js/notifiche.js', 'js/app.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
 ];
 /* Le tracce si salvano a parte: se una manca o la rete cade, l’app si installa lo stesso. */
@@ -138,8 +138,26 @@ function leggiAvviso() {
     .then(function (r) { return r ? r.json() : null; }).catch(function () { return null; });
 }
 
+/* Lontananza (facoltativa): la pagina lascia nella Cache Storage («lontananza-avviso», un nome che l’aggiornamento della cache non tocca)
+   { v, nome, da: «AAAA-MM-GGTHH:MM», a: «AAAA-MM-GG», non: [date delle buste ancora chiuse] }. Se oggi è una di quelle date, dentro il periodo,
+   il testo di ogni notifica diventa quello della busta; il titolo e l’etichetta (giorno e fascia) restano gli stessi. Il server non riceve niente. */
+var CACHE_LONT = 'lontananza-avviso';
+function leggiLontananza() {
+  return caches.match(new URL('lontananza-avviso.json', self.registration.scope).href, { cacheName: CACHE_LONT })
+    .then(function (r) { return r ? r.json() : null; }).catch(function () { return null; });
+}
+function momentoDi(d) { return dataDi(d) + 'T' + (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+function bustaDaAprire(lont, d) {
+  if (!lont || typeof lont.nome !== 'string' || !lont.nome || !Array.isArray(lont.non) || typeof lont.da !== 'string' || typeof lont.a !== 'string') return null;
+  var g = dataDi(d);
+  if (lont.non.indexOf(g) < 0 || momentoDi(d) < lont.da || g > lont.a) return null;
+  return 'C’è una busta di ' + lont.nome.slice(0, 40) + ' per te.';
+}
+
 /* Notifiche push: arrivano senza contenuto, il testo lo sceglie l’ora del telefono (stesse fasce di «Oggi»). */
-function testoNotifica(d, avviso) {
+function testoNotifica(d, avviso, lont) {
+  var busta = bustaDaAprire(lont, d);
+  if (busta) return busta;
   var o = d.getHours();
   if (avviso && o >= 5 && o < 12) {
     var g = dataDi(d);
@@ -160,9 +178,9 @@ function etichettaNotifica(d) {
 self.addEventListener('push', function (e) {
   /* una push deve sempre mostrare una notifica (iOS lo pretende): anche se qualcosa va storto, un testo c’è */
   var url = new URL('./#stasera', self.registration.scope).href;
-  e.waitUntil(leggiAvviso().then(function (avviso) {
+  e.waitUntil(Promise.all([leggiAvviso(), leggiLontananza()]).then(function (r) {
     return self.registration.showNotification('Marsa', {
-      body: testoNotifica(new Date(), avviso),
+      body: testoNotifica(new Date(), r[0], r[1]),
       icon: 'icons/icon-192.png',
       badge: 'icons/icon-192.png',
       /* un'etichetta per giorno e momento: iOS ignora renotify e un'etichetta ripetuta sostituisce in silenzio quella del giorno prima */
