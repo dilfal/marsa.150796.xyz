@@ -6,18 +6,18 @@ window.Marsa = window.Marsa || {};
 
 window.Marsa.SereLontananza = [
   {
-    titolo: 'L’escursione dalla base',
+    titolo: 'Un viaggio da una base sicura',
     sotto: 'Chi parte da una base sicura, ci torna.',
     testo: [
       'John Bowlby, che ha studiato i legami, descrive la base sicura così: un luogo da cui si può partire perché si sa che si potrà tornare. I bambini che hanno una base così esplorano di più, non di meno.',
-      'Stasera {nome} è partita per un’escursione. La base c’è ancora, e non si è mossa: è il legame, e sta in piedi anche quando non la vedi.',
+      'Stasera {nome} è partita per un viaggio. La base c’è ancora, e non si è mossa: è il legame, e sta in piedi anche quando non la vedi.',
       'È normale che il corpo faccia fatica a crederci, la prima sera. Non devi sentirti tranquilla. Devi solo darti qualcosa di concreto a cui appoggiarti.'
     ],
     pratica: [
       'Prendi in mano un oggetto di {nome}: una maglia, una tazza, qualunque cosa.',
       'Senti il peso, la temperatura, la superficie.',
       'Cerca intorno a te cinque cose che noti: forme, colori, rumori.',
-      'Dì a voce bassa: «È in escursione. La base c’è.»',
+      'Dì a voce bassa: «È in viaggio. La base c’è.»',
       'Respira lungo fuori, due volte.'
     ],
     campo: { etichetta: 'L’oggetto che ho scelto', aiuto: 'Che cosa hai in mano, e che cosa ti ricorda di lei?' },
@@ -60,12 +60,12 @@ window.Marsa.SereLontananza = [
     fonte: 'Marsha Linehan, DBT Skills Training Handouts: regolazione delle emozioni'
   },
   {
-    titolo: 'Lei pensa a te anche quando non scrive',
+    titolo: 'Forse pensa a te anche quando non scrive',
     sotto: 'Tre ipotesi, nessuna certezza.',
     testo: [
       'La terapia basata sulla mentalizzazione (Bateman e Fonagy) parte da un’idea semplice: gli altri hanno una mente, e noi la vediamo solo da fuori. Possiamo fare delle ipotesi su che cosa stanno vivendo, ma non leggerla con certezza.',
       'Quando {nome} non scrive, la mente tende a riempire il vuoto con un’idea sola e dolorosa. Provare ad avere più ipotesi, contemporaneamente, allarga il campo.',
-      'Una di queste ipotesi può essere: sta camminando, è stanca, pensa a me e non ha segnale. Non è una bugia confortante: è una delle possibilità vere.'
+      'Una di queste ipotesi può essere: sta facendo strada, è stanca, pensa a me e non ha segnale. Non è una bugia confortante: è una delle possibilità vere.'
     ],
     pratica: [
       'Immagina {nome} in questo momento: dov’è, che cosa fa, che cosa sente nel corpo.',
@@ -95,7 +95,7 @@ window.Marsa.SereLontananza = [
     fonte: 'Marsha Linehan, DBT Skills Training Handouts: Cope Ahead'
   },
   {
-    titolo: 'Il silenzio della montagna',
+    titolo: 'Il silenzio non è un messaggio',
     sotto: 'Il silenzio è un posto, non un messaggio.',
     testo: [
       'Quando non senti {nome}, il silenzio sembra dirti qualcosa. Ma il silenzio è un luogo dove lei è, senza rete, senza telefono, con il suo respiro e i suoi passi. Non è una risposta rivolta a te.',
@@ -181,7 +181,7 @@ window.Marsa.SereLontananza = [
       'Poi rileggi: se serve, manda un solo messaggio, breve e caldo.'
     ],
     campo: { etichetta: 'Il messaggio che avrei voluto mandare', aiuto: 'Scrivilo qui, senza mandarlo. Poi guarda come lo senti dopo.' },
-    fonte: 'Marsha Linehan, DBT Skills Training Handouts: azione opposta; Lachkar, The Narcissistic/Borderline Couple'
+    fonte: 'Marsha Linehan, DBT Skills Training Handouts: azione opposta; Joan Lachkar, terapia di coppia'
   },
   {
     titolo: 'Non sei sola',
@@ -206,7 +206,7 @@ window.Marsa.SereLontananza = [
     testo: [
       'Quando arriva un messaggio di {nome} dopo giorni di silenzio, possono succedere due cose: sollievo, o rabbia che esce fuori. Tutte e due sono normali, e anche tutte e due insieme.',
       'Se la rabbia c’è, nominala per te prima di rispondere. Poi puoi dire che cosa ti è mancato, senza accusare: «Mi è mancato sentirti» è una frase che apre, mentre «Sei sparita» chiude.',
-      'La DBT offre due guide: GIVE, per restare gentile (gentile, interessata, che convalida, con tono rilassato), e un DEAR MAN morbido per chiedere quello che ti serve.'
+      'La DBT offre due guide: GIVE, per restare in relazione (gentile, interessata, che convalida, con tono rilassato), e un DEAR MAN morbido per chiedere quello che ti serve.'
     ],
     pratica: [
       'Respira prima di rispondere.',

@@ -165,7 +165,7 @@
   function indiceSera(pk, now, quante) {
     if (!quante || quante < 1) return 0;
     var i = now.g - gg(pk.inizio.slice(0, 10));
-    return (i < 0 ? 0 : i) % quante;
+    return i < 0 ? 0 : Math.min(i, quante - 1);
   }
   /* il piccolo record per il service worker: solo nome, periodo e date delle buste ancora chiuse */
   function avviso(pk, aperte) {
@@ -241,9 +241,9 @@
       r.onblocked = function () { no(new Error('IndexedDB bloccato')); };
     });
   }
-  /* sostituisce tutti i file con questi (una sola transazione: se qualcosa va storto, resta il vecchio).
-     Prima come Blob; se il browser non sa salvare i Blob (alcuni WebKit), come ArrayBuffer + tipo, e alla lettura si rifà il Blob. */
-  function scrivi(voci) {
+  /* sostituisce i file: un clear iniziale, poi un file per transazione (prima il Blob; solo se quel put fallisce, l’ArrayBuffer di quel file,
+     liberato prima del successivo). Se qualcosa va storto a metà, il pacchetto non viene salvato e l’importazione si ferma con l’errore. */
+  function transazione(fai) {
     return apriDB().then(function (db) {
       return new Promise(function (ok, no) {
         var tx, fatto = false;
@@ -253,12 +253,7 @@
           try { db.close(); } catch (e) { /* niente */ }
           if (errore) no(errore); else ok();
         }
-        try {
-          tx = db.transaction(DB_STORE, 'readwrite');
-          var st = tx.objectStore(DB_STORE);
-          st.clear();
-          voci.forEach(function (v) { st.put(v.valore, v.nome); });
-        } catch (e) { fine(e); return; }
+        try { tx = db.transaction(DB_STORE, 'readwrite'); fai(tx.objectStore(DB_STORE)); } catch (e) { fine(e); return; }
         tx.oncomplete = function () { fine(null); };
         /* alcuni WebKit segnalano l’errore della richiesta ma non annullano la transazione: la si annulla a mano */
         tx.onerror = function () { var e = tx.error || new Error('scrittura'); try { tx.abort(); } catch (x) { /* niente */ } fine(e); };
@@ -267,15 +262,18 @@
     });
   }
   function salvaMedia(file) {
-    return scrivi(file.map(function (f) { return { nome: f.nome, valore: f.blob }; })).then(null, function () {
-      var daFare = file.slice(), voci = [];
-      function prossimo() {
-        if (!daFare.length) return scrivi(voci);
-        var f = daFare.shift();
-        return leggiBuffer(f.blob).then(function (buf) { voci.push({ nome: f.nome, valore: { tipo: f.blob.type, dati: buf } }); return prossimo(); });
-      }
-      return prossimo();
-    });
+    var i = 0;
+    function prossimo() {
+      if (i >= file.length) return Promise.resolve();
+      var f = file[i++];
+      return transazione(function (st) { st.put(f.blob, f.nome); }).then(null, function () {
+        return leggiBuffer(f.blob).then(function (buf) {
+          var v = { tipo: f.blob.type, dati: buf };
+          return transazione(function (st) { st.put(v, f.nome); }).then(function () { v = buf = null; });
+        });
+      }).then(prossimo);
+    }
+    return transazione(function (st) { st.clear(); }).then(prossimo);
   }
   function leggiMedia(nome) {
     return apriDB().then(function (db) {
