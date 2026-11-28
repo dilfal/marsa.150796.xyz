@@ -5,7 +5,8 @@
   var A = window.Marsa;
   var TEMI = A.Temi;
   var K = { nome: 'marsa.nome', visto: 'marsa.visto', vista: 'marsa.vista', note: 'marsa.note', contatti: 'marsa.contatti', piano: 'marsa.piano', profilo: 'marsa.profilo', giorni: 'marsa.giorni', ricordo: 'marsa.ricordo', notifiche: 'marsa.notifiche', ciclo: 'marsa.ciclo', pianoLitigi: 'marsa.pianoLitigi',
-    cicloChiesto: 'marsa.cicloChiesto', maladh: 'marsa.maladh', maladhPausa: 'marsa.maladhPausa', maladhSospeso: 'marsa.maladhSospeso' };
+    cicloChiesto: 'marsa.cicloChiesto', maladh: 'marsa.maladh', maladhPausa: 'marsa.maladhPausa', maladhSospeso: 'marsa.maladhSospeso',
+    lontananza: 'marsa.lontananza', lontananzaAperte: 'marsa.lontananzaAperte', lontananzaNote: 'marsa.lontananzaNote', raccontare: 'marsa.raccontare' };
 
   /* ---------- utilità ---------- */
   function $(s, r) { return (r || document).querySelector(s); }
@@ -338,6 +339,7 @@
         h('h1', { text: saluto() }),
         sceltaMomento(),
         cartaCiclo(false)),
+      schedaLontananza(),
       h('div', { class: 'card tema-card', 'data-colore': t.colore },
         fascia(t.id),
         h('p', { class: 'sotto', text: S.oggi ? 'Il tema di stasera' : 'Un altro tema, per stasera' }),
@@ -800,6 +802,7 @@
       sceltaMomento(),
       cartaCiclo(G.momento === 'mattina'));
   }
+  function heroLontananza() { return schedaLontananza(); }
   function bloccoSpiegazione(f, pt) {
     var b = h('div', { class: 'quiz-sp' }, h('b', { text: f.titolo }), h('p', { text: f.frase }));
     if (f.passo) b.appendChild(h('p', { class: 'quiz-passo' }, h('b', { text: 'Un piccolo passo: ' }), f.passo));
@@ -885,7 +888,7 @@
     clear(radice);
     var M = GI.momenti[G.momento], L = passiMomento();
     var i = Math.max(0, Math.min(G.sub || 0, L.length)), id = L[i] || 'fine';
-    if (i === 0 || id === 'fine') radice.appendChild(heroMomento());
+    if (i === 0 || id === 'fine') { radice.appendChild(heroMomento()); var lm = heroLontananza(); if (lm) radice.appendChild(lm); }
     if (id === 'fine') { disegnaFineMomento(); return; }
     if (i === 0) radice.appendChild(h('div', { class: 'card tema-card', 'data-colore': G.momento === 'notte' ? 'blue' : G.momento === 'mattina' ? 'amber' : 'teal' },
       fascia(G.momento),
@@ -1095,6 +1098,8 @@
   /* ---------- LE SETTE SERE ---------- */
   function disegnaSere() {
     var el = $('#sere-lista');
+    var ll = $('#sere-lontananza');
+    if (ll) ll.hidden = !lontPacchetto();
     testata('sere', 'sere');
     clear(el);
     var oggiG = seraDi(new Date()).getDay();
@@ -1393,6 +1398,7 @@
     disegnaLitigioDura();
     var cs = cicloStato(), cn = $('#dura-ciclo');
     if (cn) { cn.textContent = cs && cs.tipo ? (cs.tipo === 'inizio' ? A.Ciclo.TESTI.duraInizio : A.Ciclo.TESTI.duraPrima) : ''; cn.hidden = !cn.textContent; }
+    disegnaSosLontananza();
     apri(d);
     var rb = $('#breath-dura');
     if (!rb.firstChild) respiro(rb, 120);
@@ -2022,10 +2028,341 @@
     $('#dlg-info').addEventListener('close', function () { if (cicloDaRidisegnare) { cicloDaRidisegnare = false; route(); } });
   })();
 
+  /* ---------- LONTANANZA (v1.32) ----------
+     Funzione facoltativa, spenta finché non si importa un pacchetto privato («marsa-lontananza-1», da «Su Marsa»). Il pacchetto non è nel repository.
+     Meta (senza file) in «marsa.lontananza»; i file (audio e video) come Blob in IndexedDB «marsa-lontananza»; buste aperte in «marsa.lontananzaAperte»,
+     note delle sere in «marsa.lontananzaNote», «cose da raccontarle» in «marsa.raccontare». Funzioni pure e lettura del contenitore: js/lontananza.js;
+     testi generici: js/lontananza_testi.js. Il service worker legge il solo record «lontananza-avviso» (nome, periodo, date delle buste chiuse).
+     Testo del pacchetto e delle note: sempre textContent (h()). */
+  var LO = A.Lontananza || null;
+  var CACHE_LONT = 'lontananza-avviso';
+  var LONT_DEF = {
+    prima: '{nome} sta per partire: {quando}. Da quel momento, ogni giorno qui troverai una busta.',
+    segnale: { buono: 'Il segnale è buono.', poco: 'Il segnale è poco.', nessuno: 'Oggi non c’è segnale: non è una scelta, è la strada.' },
+    busta: { chiusa: 'La busta di {nome} per questo giorno è ancora chiusa.', apri: 'Apri la busta', sos: 'Una busta di {nome} per quando è dura' },
+    raccontare: { titolo: 'Cose da raccontarle', aiuto: 'Una riga per ogni cosa da dire quando vi ritrovate.', vuoto: 'Ancora niente.' },
+    ritorno: '{nome} torna {quando}.',
+    dopo: '{nome} è tornata. Le buste che hai aperto restano qui.'
+  };
+  function lontPacchetto() { return LO ? LO.pulisci(load(K.lontananza, null)) : null; }
+  function lontAperte() { return LO ? LO.pulisciAperte(load(K.lontananzaAperte, [])) : []; }
+  function lontNote() { return LO ? LO.pulisciNote(load(K.lontananzaNote, {})) : {}; }
+  function lontRaccontato() { return LO ? LO.pulisciRaccontare(load(K.raccontare, [])) : []; }
+  /* i testi generici, con quelli di riserva se manca una voce */
+  function lontTesti() {
+    var T = A.LontananzaTesti || {}, o = {};
+    Object.keys(LONT_DEF).forEach(function (k) {
+      var d = LONT_DEF[k], t = T[k];
+      if (typeof d === 'string') o[k] = typeof t === 'string' && t ? t : d;
+      else { o[k] = {}; Object.keys(d).forEach(function (j) { o[k][j] = t && typeof t[j] === 'string' && t[j] ? t[j] : d[j]; }); }
+    });
+    return o;
+  }
+  function lontSost(t, pk, quando) {
+    return String(t || '').replace(/\{nome\}/g, function () { return pk.nome; }).replace(/\{quando\}/g, function () { return quando || ''; });
+  }
+  function lontQuando(s) { return dataLunga(s.slice(0, 10)) + ' alle ' + s.slice(11); }
+  function lontLibera(urls) { while (urls && urls.length) { try { URL.revokeObjectURL(urls.pop()); } catch (e) { /* niente */ } } }
+  /* gli indirizzi dei file mostrati: una lista per ogni blocco, liberate tutte a ogni cambio di vista */
+  var LONT_LISTE = [];
+  function lontNuovaLista() { var l = []; LONT_LISTE.push(l); return l; }
+  function lontLiberaTutto() { LONT_LISTE.forEach(lontLibera); LONT_LISTE = []; }
+  var LONT_URLS_SOS = [];
+  function lontAggiornaSW() {
+    if (typeof caches === 'undefined' || !LO) return Promise.resolve();
+    var pk = lontPacchetto(), av = pk ? LO.avviso(pk, lontAperte()) : null;
+    if (!av) return caches.delete(CACHE_LONT).catch(function () { /* niente */ });
+    return caches.open(CACHE_LONT).then(function (cc) {
+      return cc.put(new URL('lontananza-avviso.json', document.baseURI).href,
+        new Response(JSON.stringify(av), { headers: { 'Content-Type': 'application/json' } }));
+    }).catch(function () { /* niente */ });
+  }
+  function lontPulisciTutto() {
+    var p = typeof caches === 'undefined' ? Promise.resolve() : caches.delete(CACHE_LONT).catch(function () { /* niente */ });
+    return p.then(function () { return LO ? LO.eliminaDB() : null; });
+  }
+
+  /* audio o video dal Blob salvato: l’elemento c’è subito, la sorgente arriva dopo */
+  function lontMedia(tag, nome, urls) {
+    var el = tag === 'audio'
+      ? h('audio', { controls: true, preload: 'metadata', class: 'lont-media' })
+      : h('video', { controls: true, playsinline: true, preload: 'metadata', class: 'lont-media' });
+    LO.leggiMedia(nome).then(function (b) {
+      if (!b) {
+        if (el.parentNode) el.parentNode.replaceChild(h('p', { class: 'small', text: 'Questo file non c’è nel pacchetto.' }), el);
+        return;
+      }
+      var u = URL.createObjectURL(b);
+      urls.push(u);
+      el.src = u;
+    });
+    return el;
+  }
+  function lontContenuto(testoBusta, audio, video, urls) {
+    var box = h('div', { class: 'lont-contenuto' });
+    if (testoBusta) box.appendChild(h('div', { class: 'lont-testo', text: testoBusta }));
+    if (audio) box.appendChild(lontMedia('audio', audio, urls));
+    if (video) box.appendChild(lontMedia('video', video, urls));
+    return box;
+  }
+  /* una busta: chiusa con la sola data (futura, o da aprire adesso), oppure aperta */
+  function lontBusta(pk, b, aperte, now, urls, ridisegna) {
+    var st = LO.statoBusta(pk, b.data, aperte, now), T = lontTesti();
+    var box = h('div', { class: 'lont-busta lont-' + st }, h('p', { class: 'sotto', text: dataLunga(b.data) }));
+    if (st === 'aperta') { box.appendChild(lontContenuto(b.testo, b.audio, b.video, urls)); return box; }
+    box.appendChild(h('p', { text: lontSost(T.busta.chiusa, pk, dataLunga(b.data)) }));
+    if (st === 'da-aprire') box.appendChild(h('button', { class: 'btn', type: 'button', text: T.busta.apri, onclick: function () {
+      var a = lontAperte();
+      if (a.indexOf(b.data) < 0) a.push(b.data);
+      save(K.lontananzaAperte, a);
+      lontAggiornaSW();
+      ridisegna();
+    } }));
+    return box;
+  }
+  /* la rotta di oggi: luogo, testo, ora lì, segnale, tappa in corso */
+  function lontRotta(pk, now) {
+    var r = LO.rottaDi(pk, now.d), T = lontTesti();
+    if (!r) return null;
+    var box = h('div', { class: 'lont-rotta' },
+      h('h3', { text: r.luogo || 'Oggi' }),
+      r.testo ? h('p', { class: 'lont-testo', text: r.testo }) : null,
+      h('p', { class: 'small', text: 'Lì sono le ' + LO.oraLi(now, r.differenza) + '. ' + lontSost(T.segnale[r.segnale] || '', pk, '') }));
+    var t = LO.tappaInCorso(r, now);
+    if (t) box.appendChild(h('p', { class: 'lont-tappa' }, h('b', { text: t.ora + ' · ' }), t.testo));
+    return box;
+  }
+  /* la scheda principale: titolo, busta di oggi, rotta di oggi, elenco dei giorni; prima e dopo il periodo, il solo testo del momento */
+  function lontScheda(pk) {
+    var box = h('div', { class: 'card lont', 'data-lont': 'scheda' }), urls = lontNuovaLista();
+    function riempi() {
+      lontLibera(urls);
+      clear(box);
+      var now = LO.adesso(new Date()), f = LO.fase(pk, now), T = lontTesti();
+      var ritornoOggi = now.d === pk.ritorno.slice(0, 10) && now.s < pk.ritorno;
+      if (f === 'nulla' && !ritornoOggi) return false;
+      box.appendChild(h('h2', { text: pk.titolo || 'Lontananza' }));
+      if (f === 'prima') { box.appendChild(h('p', { text: lontSost(T.prima, pk, lontQuando(pk.inizio)) })); return true; }
+      if (f === 'dopo') {
+        box.appendChild(h('p', { text: lontSost(T.dopo, pk, lontQuando(pk.ritorno)) }));
+        box.appendChild(h('div', { class: 'row-btns' }, h('a', { class: 'btn btn-ghost', href: '#lontananza', text: 'Rileggi le buste' })));
+        return true;
+      }
+      if (ritornoOggi) box.appendChild(h('p', { class: 'lont-ritorno', text: lontSost(T.ritorno, pk, lontQuando(pk.ritorno)) }));
+      if (f === 'nulla') return true;
+      var aperte = lontAperte();
+      var oggi = LO.bustaDel(pk, now.d);
+      if (oggi) box.appendChild(lontBusta(pk, oggi, aperte, now, urls, riempi));
+      var rt = lontRotta(pk, now);
+      if (rt) box.appendChild(rt);
+      if (pk.buste.length) {
+        var corpo = h('div', { class: 'acc-body' });
+        pk.buste.forEach(function (b) {
+          var st = LO.statoBusta(pk, b.data, aperte, now);
+          var d = h('details', { class: 'lont-giorno' },
+            h('summary', { text: dataLunga(b.data) + (st === 'aperta' ? '' : st === 'futura' ? ' · chiusa' : ' · da aprire') }));
+          d.addEventListener('toggle', function () {   /* il contenuto (con i file) si crea solo quando si apre il giorno */
+            if (d.open && !d.querySelector('.lont-busta')) d.appendChild(lontBusta(pk, b, lontAperte(), LO.adesso(new Date()), urls, riempi));
+          });
+          corpo.appendChild(d);
+        });
+        box.appendChild(h('details', { class: 'acc lont-giorni' }, h('summary', { text: 'I giorni' }), corpo));
+      }
+      return true;
+    }
+    return riempi() ? box : null;
+  }
+  /* collegamento facoltativo di una sera: una pagina di Marsa o un tema; altro non vale */
+  function lontVai(vai) {
+    var v = vai && typeof vai === 'object' ? vai : { vai: vai };
+    var id = typeof v.vai === 'string' ? v.vai.replace(/^#/, '') : '';
+    var NOMI = { accettare: 'L’accettazione radicale', litigi: 'Quando litighiamo', parole: 'Le emozioni', sere: 'Le sette sere' };
+    var href = null, nome = '';
+    if (NOMI[id]) { href = '#' + id; nome = NOMI[id]; }
+    else if (id.indexOf('tema=') === 0 && temaPerId(id.slice(5))) { href = '#' + id; nome = temaPerId(id.slice(5)).nome; }
+    if (!href) return null;
+    return h('div', { class: 'row-btns' }, h('a', { class: 'btn btn-ghost', href: href, text: typeof v.testo === 'string' && v.testo ? v.testo : nome }));
+  }
+  /* la sera della lontananza del giorno (una di quattordici, dal giorno di partenza) */
+  function lontSera(pk) {
+    var L = A.SereLontananza, sost = function (t) { return lontSost(t, pk, ''); };
+    if (!Array.isArray(L) || !L.length) return null;
+    var now = LO.adesso(new Date());
+    var s = L[LO.indiceSera(pk, now, L.length)];
+    if (!s || typeof s !== 'object') return null;
+    var card = h('div', { class: 'card lont', 'data-lont': 'sera' },
+      h('p', { class: 'sotto', text: typeof s.sotto === 'string' ? sost(s.sotto) : 'La sera di oggi' }),
+      h('h2', { text: sost(String(s.titolo || '')) }));
+    (Array.isArray(s.testo) ? s.testo : s.testo ? [s.testo] : []).forEach(function (p) { card.appendChild(h('p', { text: sost(String(p)) })); });
+    var pr = Array.isArray(s.pratica) ? s.pratica : s.pratica ? [s.pratica] : [];
+    if (pr.length) {
+      var ol = h('ol', { class: 'passi-lista' });
+      pr.forEach(function (x) { ol.appendChild(h('li', { text: sost(String(x)) })); });
+      card.appendChild(ol);
+    }
+    if (s.campo) {
+      var c = typeof s.campo === 'object' ? s.campo : { etichetta: String(s.campo) };
+      var ta = h('textarea', { id: 'lont-campo', rows: '3', maxlength: String(LO.MAX_NOTA), placeholder: sost(String(c.aiuto || '')) });
+      ta.value = lontNote()[now.d] || '';
+      ta.addEventListener('input', function () {
+        var n = lontNote(), v = ta.value.slice(0, LO.MAX_NOTA);
+        if (v.trim()) n[now.d] = v; else delete n[now.d];
+        save(K.lontananzaNote, n);
+      });
+      card.appendChild(h('label', { class: 'campo', for: 'lont-campo', text: sost(String(c.etichetta || 'Se ti va, scrivi')) }));
+      card.appendChild(ta);
+    }
+    var vv = lontVai(s.vai);
+    if (vv) card.appendChild(vv);
+    if (s.fonte) card.appendChild(h('p', { class: 'fonte', text: 'Fonti: ' + sost(String(s.fonte)) }));
+    return card;
+  }
+  /* «Cose da raccontarle»: una riga alla volta, da togliere quando vuoi */
+  function lontRaccontare() {
+    var pk = lontPacchetto();
+    var card = h('div', { class: 'card lont lont-racconta', 'data-lont': 'raccontare' });
+    function ridisegna() {
+      var T0 = lontTesti().raccontare, lista = lontRaccontato(), T = { titolo: lontSost(T0.titolo, pk, ''), aiuto: lontSost(T0.aiuto, pk, ''), vuoto: lontSost(T0.vuoto, pk, '') };
+      clear(card);
+      card.appendChild(h('h3', { text: T.titolo }));
+      card.appendChild(h('p', { class: 'small', text: T.aiuto }));
+      var ta = h('textarea', { rows: '2', maxlength: String(LO.MAX_RACCONTO), 'aria-label': T.titolo, class: 'lont-racconto-nuovo' });
+      card.appendChild(ta);
+      card.appendChild(h('div', { class: 'row-btns' }, h('button', { class: 'btn', type: 'button', text: 'Aggiungi', onclick: function () {
+        var t = ta.value.trim().slice(0, LO.MAX_RACCONTO);
+        if (!t) return;
+        var l = lontRaccontato();
+        if (l.length >= 300) return;
+        l.push({ data: oggiCal(), testo: t });
+        save(K.raccontare, l);
+        ridisegna();
+      } })));
+      if (!lista.length) { card.appendChild(h('p', { class: 'small lont-vuoto', text: T.vuoto })); return; }
+      var ul = h('ul', { class: 'lont-lista' });
+      lista.forEach(function (r, i) {
+        ul.appendChild(h('li', null,
+          h('span', { class: 'lont-r-data', text: giornoMese(r.data) + ' · ' }),
+          h('span', { class: 'lont-r-testo', text: r.testo }),
+          h('button', { class: 'chip', type: 'button', text: 'Togli', 'aria-label': 'Togli: ' + r.testo.slice(0, 40), onclick: function () {
+            var l = lontRaccontato();
+            l.splice(i, 1);
+            save(K.raccontare, l);
+            ridisegna();
+          } })));
+      });
+      card.appendChild(ul);
+    }
+    ridisegna();
+    return card;
+  }
+  /* in cima alla pagina iniziale: la scheda, la sera e le cose da raccontarle (la sera solo da inizio al giorno dopo fine; le cose da raccontare fino al ritorno) */
+  function schedaLontananza() {
+    if (!LO) return null;
+    var pk = lontPacchetto();
+    if (!pk) return null;
+    var wrap = h('div', { class: 'lont-wrap', 'data-lontananza': '1' });
+    var sc = lontScheda(pk);
+    if (sc) wrap.appendChild(sc);
+    var f = LO.fase(pk, LO.adesso(new Date()));
+    if (f === 'durante') { var se = lontSera(pk); if (se) wrap.appendChild(se); }
+    if (f === 'durante' || f === 'nulla') wrap.appendChild(lontRaccontare());   /* dopo il ritorno restano nella pagina #lontananza */
+    return wrap.firstChild ? wrap : null;
+  }
+  /* la pagina #lontananza: le buste aperte, da rileggere, e le cose da raccontarle */
+  function disegnaLontananza() {
+    var el = $('#lont-pagina'), pk = lontPacchetto();
+    if (!el || !pk) return;
+    lontLiberaTutto();
+    clear(el);
+    var now = LO.adesso(new Date()), aperte = lontAperte(), urls = lontNuovaLista();
+    el.appendChild(h('h2', { text: pk.titolo || 'Lontananza' }));
+    var fatte = pk.buste.filter(function (b) { return LO.statoBusta(pk, b.data, aperte, now) === 'aperta'; }).reverse();
+    if (!fatte.length) el.appendChild(h('p', { class: 'small', text: 'Non hai ancora aperto nessuna busta.' }));
+    fatte.forEach(function (b) { el.appendChild(h('div', { class: 'card lont' }, lontBusta(pk, b, aperte, now, urls, disegnaLontananza))); });
+    el.appendChild(lontRaccontare());
+    el.appendChild(h('div', { class: 'row-btns' }, h('a', { class: 'btn btn-ghost', href: '#stasera', text: 'Torna a Oggi' })));
+  }
+  /* «Stasera è dura»: una riga in più, solo con il pacchetto, la busta SOS e il periodo giusto */
+  function disegnaSosLontananza() {
+    var box = $('#dura-sos');
+    if (!box) return;
+    lontLibera(LONT_URLS_SOS);
+    clear(box);
+    box.hidden = true;
+    var pk = LO ? lontPacchetto() : null;
+    if (!pk || !pk.sos || !LO.nelPeriodo(pk, LO.adesso(new Date()))) return;
+    var T = lontTesti(), corpo = h('div', { class: 'lont-sos-corpo', hidden: true }), fatto = false;
+    var b = h('button', { class: 'btn btn-ghost btn-block', type: 'button', id: 'dura-sos-btn', 'aria-expanded': 'false', text: lontSost(T.busta.sos, pk, ''), onclick: function () {
+      if (!fatto) { corpo.appendChild(lontContenuto(pk.sos.testo, pk.sos.audio, pk.sos.video, LONT_URLS_SOS)); fatto = true; }
+      corpo.hidden = !corpo.hidden;
+      b.setAttribute('aria-expanded', corpo.hidden ? 'false' : 'true');
+    } });
+    box.appendChild(b);
+    box.appendChild(corpo);
+    box.hidden = false;
+  }
+  $('#dlg-dura').addEventListener('close', function () {
+    document.querySelectorAll('#dura-sos audio, #dura-sos video').forEach(function (m) { try { m.pause(); } catch (e) { /* niente */ } });
+    lontLibera(LONT_URLS_SOS);
+  });
+
+  /* «Su Marsa»: importare e rimuovere il pacchetto */
+  function lontUI() {
+    var pk = lontPacchetto(), st = $('#lont-stato');
+    if (!st) return;
+    $('#lont-rimuovi').hidden = !pk;
+    st.textContent = pk ? 'Pacchetto importato: ' + pk.buste.length + (pk.buste.length === 1 ? ' busta.' : ' buste.') : 'Nessun pacchetto importato.';
+    $('#lont-hint').textContent = '';
+  }
+  function lontImporta(file) {
+    var hint = $('#lont-hint');
+    hint.textContent = 'Lo sto leggendo…';
+    if (!LO) { hint.textContent = 'Questa funzione non è disponibile.'; return; }
+    LO.leggiContenitore(file).then(function (c) {
+      var pk = LO.pulisci(c.pacchetto);
+      if (!pk) throw new Error('Questo non sembra un pacchetto di Lontananza (formato non riconosciuto).');
+      var nomi = LO.nomiMedia(pk), presenti = c.file.filter(function (f) { return nomi.indexOf(f.nome) >= 0; });
+      var mancano = nomi.length - presenti.length;
+      return LO.salvaMedia(presenti).then(null, function () {
+        throw new Error('Non sono riuscita a salvare i file: forse non c’è abbastanza spazio su questo telefono.');
+      }).then(function () {
+        if (!save(K.lontananza, pk)) throw new Error('Non sono riuscita a salvarlo su questo telefono.');
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* niente */ }
+        return lontAggiornaSW();
+      }).then(function () {
+        lontUI();
+        $('#lont-hint').textContent = 'Pacchetto importato.' + (mancano > 0 ? ' Mancano ' + mancano + ' file (audio o video): il resto funziona.' : '');
+        S = null;
+        route();
+      });
+    }).catch(function (e) {
+      hint.textContent = e && e.message ? e.message : 'Non sono riuscita a importarlo.';
+    });
+  }
+  if ($('#lont-file')) {
+    $('#lont-file').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      this.value = '';
+      if (f) lontImporta(f);
+    });
+    $('#lont-rimuovi').addEventListener('click', function () {
+      if (!confirm('Togliere il pacchetto da questo telefono? Le tue note e le cose da raccontare restano.')) return;
+      try { localStorage.removeItem(K.lontananza); } catch (e) { /* niente */ }
+      Promise.resolve(LO ? LO.svuotaMedia() : null).then(lontAggiornaSW).then(function () {
+        lontUI();
+        $('#lont-hint').textContent = 'Pacchetto tolto.';
+        S = null;
+        if (location.hash === '#lontananza') location.hash = '#stasera'; else route();
+      });
+    });
+  }
+  A.lontananza = { pacchetto: lontPacchetto, aggiornaSW: lontAggiornaSW };
+
   /* ---------- su Marsa e benvenuto ---------- */
   $('#btn-info').addEventListener('click', function () {
     $('#info-nome').value = load(K.nome, '');
     cicloUI();
+    lontUI();
     var din = $('#dlg-info .dlg-in'), dh = din && din.querySelector('.dlg-head');
     if (dh) mettiTestata(din, dh.nextSibling, 'su-marsa');   /* testata di «Su Marsa» (quando il file è pronto) */
     var v = A.Version;
@@ -2051,7 +2388,7 @@
     var codM = maladhCodice();
     if (codM && grezzo(K.maladhPausa) === '1') maladhPost('/pausa', { codice: codM, pausa: false }, true).catch(function () { /* una volta e basta */ });
     var prima = A.Notifiche && A.Notifiche.attive() ? A.Notifiche.disattiva(true) : Promise.resolve();
-    prima.then(cicloPulisciSW).then(function () {
+    prima.then(cicloPulisciSW).then(lontPulisciTutto).then(function () {
       Object.keys(K).forEach(function (k) { try { localStorage.removeItem(K[k]); } catch (e) { /* niente */ } });
       location.hash = '#stasera';
       location.reload();
@@ -2121,7 +2458,7 @@
   $('#dlg-benvenuto').addEventListener('cancel', function (e) { e.preventDefault(); });
 
   /* ---------- navigazione ---------- */
-  var VISTE = ['stasera', 'sere', 'diario', 'perte', 'parole', 'accettare', 'litigi'];
+  var VISTE = ['stasera', 'sere', 'diario', 'perte', 'parole', 'accettare', 'litigi', 'lontananza'];
   var VISTA_ORA = '';   /* la vista mostrata: serve a «Torna a stasera» dell’accettazione radicale */
   function route() {
     fermaRespiri();
@@ -2130,12 +2467,14 @@
     if (hash.indexOf('tema=') === 0) { tema = temaPerId(hash.slice(5)); vista = 'stasera'; }
     else if (VISTE.indexOf(hash) >= 0) vista = hash;
     if (vista === 'perte' && !PROF) vista = 'stasera';   /* «Per te» esiste solo con un profilo importato */
+    if (vista === 'lontananza' && !lontPacchetto()) vista = 'stasera';   /* come sopra: solo con un pacchetto importato */
+    lontLiberaTutto();
     var vistaPrima = VISTA_ORA;
     VISTA_ORA = vista;
 
     VISTE.forEach(function (v) { $('#v-' + v).hidden = v !== vista; });
     document.querySelectorAll('.tabs a').forEach(function (a) {
-      if (a.getAttribute('data-tab') === (vista === 'parole' || vista === 'accettare' || vista === 'litigi' ? 'sere' : vista)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      if (a.getAttribute('data-tab') === (vista === 'parole' || vista === 'accettare' || vista === 'litigi' || vista === 'lontananza' ? 'sere' : vista)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     if (vista === 'stasera') {
       if (tema) SCELTA = { m: 'sera', auto: momentoDi(new Date()) };   /* un tema aperto dalle «Sere» è la serata */
@@ -2147,7 +2486,8 @@
     if (vista === 'parole') disegnaParole();
     if (vista === 'accettare') disegnaAccettare(vistaPrima === 'stasera');
     if (vista === 'litigi') disegnaLitigi(vistaPrima === 'stasera');
-    var titoli = { stasera: 'Oggi', sere: 'Le sette sere', diario: 'Il mio diario', perte: 'Per te', parole: 'Le emozioni', accettare: 'L’accettazione radicale', litigi: 'Quando litighiamo' };
+    if (vista === 'lontananza') disegnaLontananza();
+    var titoli = { stasera: 'Oggi', sere: 'Le sette sere', diario: 'Il mio diario', perte: 'Per te', parole: 'Le emozioni', accettare: 'L’accettazione radicale', litigi: 'Quando litighiamo', lontananza: 'Lontananza' };
     document.title = titoli[vista] + ' · Marsa';
     window.scrollTo(0, 0);
     var t1 = $('#v-' + vista + ' h1');
@@ -2186,6 +2526,7 @@
   route();
   if (!load(K.visto, 0)) apri($('#dlg-benvenuto'));
   cicloAggiornaSW();
+  lontAggiornaSW();
   cicloApertura();
 
   /* ---------- uso senza rete ---------- */
