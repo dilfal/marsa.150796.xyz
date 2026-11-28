@@ -430,5 +430,9 @@ dialog::backdrop { background: rgba(5,4,10,.7); }
 .lont-sos[hidden], .lont-sos-corpo[hidden] { display: none; }
 
 .lont-nota { margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
-.lont-nota .sotto { margin: 0 0 6px; }
+.lont-nota .lont-etichetta { margin: 0 0 6px; font-size: .85rem; color: var(--muted); }
+.lont-sos-corpo .lont-nota { margin: 0; padding: 0; border: 0; background: transparent; }
+.lont-ora-it { font-size: .85rem; color: var(--muted); }
+.lont-anteprima .small { margin: 0; }
+video.lont-media { max-height: 60vh; object-fit: contain; margin-left: auto; margin-right: auto; }
 .lont-nota .lont-testo { margin: 0; }

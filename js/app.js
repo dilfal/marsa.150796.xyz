@@ -2104,7 +2104,7 @@
     if (testoBusta) box.appendChild(h('div', { class: 'lont-testo', text: testoBusta }));
     if (audio) box.appendChild(lontMedia('audio', audio, urls));
     if (video) box.appendChild(lontMedia('video', video, urls));
-    if (nota) box.appendChild(h('div', { class: 'lont-nota' }, h('p', { class: 'sotto', text: 'Marsa' }), h('div', { class: 'lont-testo', text: nota })));
+    if (nota) box.appendChild(h('div', { class: 'lont-nota' }, h('p', { class: 'lont-etichetta', text: 'Marsa' }), h('div', { class: 'lont-testo', text: nota })));
     return box;
   }
   /* una busta: chiusa con la sola data (futura, o da aprire adesso), oppure aperta */
@@ -2132,7 +2132,7 @@
       r.testo ? h('p', { class: 'lont-testo', text: r.testo }) : null,
       h('p', { class: 'small', text: 'Lì sono le ' + LO.oraLi(now, r.differenza) + '. ' + lontSost(T.segnale[r.segnale] || '', pk, '') }));
     var t = LO.tappaInCorso(r, now);
-    if (t) box.appendChild(h('p', { class: 'lont-tappa' }, h('b', { text: t.ora + ' · ' }), t.testo));
+    if (t) box.appendChild(h('p', { class: 'lont-tappa' }, h('b', { text: t.ora + ' · ' }), t.testo, h('span', { class: 'lont-ora-it', text: ' · ora italiana' })));
     return box;
   }
   /* la scheda principale: titolo, busta di oggi, rotta di oggi, elenco dei giorni; prima e dopo il periodo, il solo testo del momento */
@@ -2193,6 +2193,8 @@
     var now = LO.adesso(new Date());
     var s = L[LO.indiceSera(pk, now, L.length)];
     if (!s || typeof s !== 'object') return null;
+    /* la sera per intero solo dalle 17:00; prima, una riga sola, senza campi né esercizi */
+    if (now.m < 17 * 60) return h('div', { class: 'card lont lont-anteprima', 'data-lont': 'sera-anteprima' }, h('p', { class: 'small', text: 'Stasera: ' + sost(String(s.titolo || '')) }));
     var card = h('div', { class: 'card lont', 'data-lont': 'sera' },
       h('p', { class: 'sotto', text: typeof s.sotto === 'string' ? sost(s.sotto) : 'La sera di oggi' }),
       h('h2', { text: sost(String(s.titolo || '')) }));
