@@ -9,7 +9,7 @@
   var FORMATO = 'marsa-lontananza-1';
   var SEGNALI = ['buono', 'poco', 'nessuno'];
   var MAX_ROTTA = 60, MAX_BUSTE = 60, MAX_TAPPE = 24, MAX_APERTE = 400, MAX_NOTE = 400, MAX_RACCONTARE = 300;
-  var MAX_TESTO = 4000, MAX_RACCONTO = 1000, MAX_NOTA = 2000;
+  var MAX_NOTA_BUSTA = 1200, MAX_TESTO = 4000, MAX_RACCONTO = 1000, MAX_NOTA = 2000;
   var MAX_INTESTAZIONE = 2 * 1024 * 1024;     /* intestazione del contenitore .marsa */
   var MAX_JSON = 2 * 1024 * 1024;             /* pacchetto di solo JSON */
   var DB_NOME = 'marsa-lontananza', DB_STORE = 'media';
@@ -62,8 +62,8 @@
   }
   function pulisciSos(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-    var s = { testo: testo(raw.testo, MAX_TESTO), audio: nomeFile(raw.audio), video: nomeFile(raw.video) };
-    return s.testo || s.audio || s.video ? s : null;
+    var s = { testo: testo(raw.testo, MAX_TESTO), nota: testo(raw.nota, MAX_NOTA_BUSTA), audio: nomeFile(raw.audio), video: nomeFile(raw.video) };
+    return s.testo || s.nota || s.audio || s.video ? s : null;
   }
   /* il pacchetto intero; qualunque cosa non quadri → null (la funzione resta spenta) */
   function pulisci(raw) {
@@ -83,8 +83,10 @@
     visti = {};
     (Array.isArray(raw.buste) ? raw.buste : []).forEach(function (b) {
       if (!b || typeof b !== 'object' || buste.length >= MAX_BUSTE || gg(b.data) === null || visti[b.data]) return;
+      var x = { data: b.data, testo: testo(b.testo, MAX_TESTO), nota: testo(b.nota, MAX_NOTA_BUSTA), audio: nomeFile(b.audio), video: nomeFile(b.video) };
+      if (!x.testo && !x.nota && !x.audio && !x.video) return;   /* una busta vuota non esiste */
       visti[b.data] = 1;
-      buste.push({ data: b.data, testo: testo(b.testo, MAX_TESTO), audio: nomeFile(b.audio), video: nomeFile(b.video) });
+      buste.push(x);
     });
     rotta.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
     buste.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
@@ -167,11 +169,14 @@
     var i = now.g - gg(pk.inizio.slice(0, 10));
     return i < 0 ? 0 : Math.min(i, quante - 1);
   }
+  /* una busta (o la SOS) con la sola nota di Marsa: niente testo, audio o video, quindi non è un messaggio di lei */
+  function soloNota(b) { return !!b && !b.testo && !b.audio && !b.video && !!b.nota; }
   /* il piccolo record per il service worker: solo nome, periodo e date delle buste ancora chiuse */
   function avviso(pk, aperte) {
     if (!pk) return null;
     return { v: 1, nome: pk.nome, da: pk.inizio, a: data(gg(pk.fine) + 1),
-      non: pk.buste.map(function (b) { return b.data; }).filter(function (d) { return aperte.indexOf(d) < 0; }) };
+      non: pk.buste.map(function (b) { return b.data; }).filter(function (d) { return aperte.indexOf(d) < 0; }),
+      senza: pk.buste.filter(function (b) { return soloNota(b); }).map(function (b) { return b.data; }) };
   }
   /* i file che il pacchetto nomina */
   function nomiMedia(pk) {
@@ -314,7 +319,7 @@
     FORMATO: FORMATO, MAX_RACCONTO: MAX_RACCONTO, MAX_NOTA: MAX_NOTA,
     gg: gg, data: data, ora: ora, momento: momento, adesso: adesso,
     pulisci: pulisci, pulisciAperte: pulisciAperte, pulisciNote: pulisciNote, pulisciRaccontare: pulisciRaccontare,
-    fase: fase, nelPeriodo: nelPeriodo, bustaDel: bustaDel, apribile: apribile, statoBusta: statoBusta, rottaDi: rottaDi,
+    fase: fase, nelPeriodo: nelPeriodo, bustaDel: bustaDel, apribile: apribile, statoBusta: statoBusta, soloNota: soloNota, rottaDi: rottaDi,
     oraLi: oraLi, tappaInCorso: tappaInCorso, indiceSera: indiceSera, avviso: avviso, nomiMedia: nomiMedia,
     leggiContenitore: leggiContenitore, salvaMedia: salvaMedia, leggiMedia: leggiMedia, svuotaMedia: svuotaMedia, eliminaDB: eliminaDB
   };

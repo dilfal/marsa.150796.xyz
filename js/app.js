@@ -2098,19 +2098,22 @@
     });
     return el;
   }
-  function lontContenuto(testoBusta, audio, video, urls) {
+  /* testo, audio e video sono la voce di lei; la nota è di Marsa (psicoeducativa), sotto i media, con la sua etichetta */
+  function lontContenuto(testoBusta, audio, video, urls, nota) {
     var box = h('div', { class: 'lont-contenuto' });
     if (testoBusta) box.appendChild(h('div', { class: 'lont-testo', text: testoBusta }));
     if (audio) box.appendChild(lontMedia('audio', audio, urls));
     if (video) box.appendChild(lontMedia('video', video, urls));
+    if (nota) box.appendChild(h('div', { class: 'lont-nota' }, h('p', { class: 'sotto', text: 'Marsa' }), h('div', { class: 'lont-testo', text: nota })));
     return box;
   }
   /* una busta: chiusa con la sola data (futura, o da aprire adesso), oppure aperta */
   function lontBusta(pk, b, aperte, now, urls, ridisegna) {
     var st = LO.statoBusta(pk, b.data, aperte, now), T = lontTesti();
     var box = h('div', { class: 'lont-busta lont-' + st }, h('p', { class: 'sotto', text: dataLunga(b.data) }));
-    if (st === 'aperta') { box.appendChild(lontContenuto(b.testo, b.audio, b.video, urls)); return box; }
-    box.appendChild(h('p', { text: lontSost(T.busta.chiusa, pk, dataLunga(b.data)) }));
+    if (st === 'aperta') { box.appendChild(lontContenuto(b.testo, b.audio, b.video, urls, b.nota)); return box; }
+    /* con la sola nota il testo non nomina lei: non è un messaggio suo */
+    box.appendChild(h('p', { text: LO.soloNota(b) ? 'Questa busta è per un altro giorno. Per ora resta chiusa.' : lontSost(T.busta.chiusa, pk, dataLunga(b.data)) }));
     if (st === 'da-aprire') box.appendChild(h('button', { class: 'btn', type: 'button', text: T.busta.apri, onclick: function () {
       var a = lontAperte();
       if (a.indexOf(b.data) < 0) a.push(b.data);
@@ -2292,8 +2295,8 @@
     var pk = LO ? lontPacchetto() : null;
     if (!pk || !pk.sos || !LO.nelPeriodo(pk, LO.adesso(new Date()))) return;
     var T = lontTesti(), corpo = h('div', { class: 'lont-sos-corpo', hidden: true }), fatto = false;
-    var b = h('button', { class: 'btn btn-ghost btn-block', type: 'button', id: 'dura-sos-btn', 'aria-expanded': 'false', text: lontSost(T.busta.sos, pk, ''), onclick: function () {
-      if (!fatto) { corpo.appendChild(lontContenuto(pk.sos.testo, pk.sos.audio, pk.sos.video, LONT_URLS_SOS)); fatto = true; }
+    var b = h('button', { class: 'btn btn-ghost btn-block', type: 'button', id: 'dura-sos-btn', 'aria-expanded': 'false', text: lontSost(LO.soloNota(pk.sos) ? T.busta.sos.replace(/ di \{nome\}/, '') : T.busta.sos, pk, ''), onclick: function () {
+      if (!fatto) { corpo.appendChild(lontContenuto(pk.sos.testo, pk.sos.audio, pk.sos.video, LONT_URLS_SOS, pk.sos.nota)); fatto = true; }
       corpo.hidden = !corpo.hidden;
       b.setAttribute('aria-expanded', corpo.hidden ? 'false' : 'true');
     } });

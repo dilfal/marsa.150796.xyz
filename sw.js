@@ -1,5 +1,5 @@
 /* Marsa – service worker: tiene l’app in memoria per usarla anche senza rete. */
-var CACHE = 'marsa-v46';
+var CACHE = 'marsa-v47';
 var FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/style.css', 'js/version.js', 'js/contenuti.js', 'js/percorso.js', 'js/percorso_b.js', 'js/arrivo.js', 'js/tecniche.js', 'js/giornata.js', 'js/giornata_temi.js', 'js/accettare.js', 'js/litigi.js', 'js/coppia.js', 'js/ciclo.js', 'js/lontananza_testi.js', 'js/lontananza.js', 'js/notifiche.js', 'js/app.js',
@@ -139,7 +139,7 @@ function leggiAvviso() {
 }
 
 /* Lontananza (facoltativa): la pagina lascia nella Cache Storage («lontananza-avviso», un nome che l’aggiornamento della cache non tocca)
-   { v, nome, da: «AAAA-MM-GGTHH:MM», a: «AAAA-MM-GG», non: [date delle buste ancora chiuse] }. Se oggi è una di quelle date, dentro il periodo,
+   { v, nome, da: «AAAA-MM-GGTHH:MM», a: «AAAA-MM-GG», non: [date delle buste ancora chiuse], senza: [date delle buste con la sola nota] }. Se oggi è una di quelle date, dentro il periodo,
    il testo di ogni notifica diventa quello della busta; il titolo e l’etichetta (giorno e fascia) restano gli stessi. Il server non riceve niente. */
 var CACHE_LONT = 'lontananza-avviso';
 function leggiLontananza() {
@@ -151,6 +151,7 @@ function bustaDaAprire(lont, d) {
   if (!lont || typeof lont.nome !== 'string' || !lont.nome || !Array.isArray(lont.non) || typeof lont.da !== 'string' || typeof lont.a !== 'string') return null;
   var g = dataDi(d);
   if (lont.non.indexOf(g) < 0 || momentoDi(d) < lont.da || g > lont.a) return null;
+  if (Array.isArray(lont.senza) && lont.senza.indexOf(g) >= 0) return 'C’è una busta per te.';   /* solo la nota di Marsa: non è un messaggio di lei */
   return 'C’è una busta di ' + lont.nome.slice(0, 40) + ' per te.';
 }
 
