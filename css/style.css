@@ -422,9 +422,6 @@ dialog::backdrop { background: rgba(5,4,10,.7); }
 .lont-giorni { margin-top: 12px; }
 .lont-giorno { margin: 0 0 8px; }
 .lont-giorno summary { cursor: pointer; padding: 6px 0; }
-.lont-lista { list-style: none; margin: 12px 0 0; padding: 0; }
-.lont-lista li { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); }
-.lont-r-testo { flex: 1 1 12em; white-space: pre-line; }
 .lont-sos { margin: 0 0 14px; }
 .lont-sos-corpo { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--card2); }
 .lont-sos[hidden], .lont-sos-corpo[hidden] { display: none; }

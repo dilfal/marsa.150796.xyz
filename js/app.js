@@ -2031,23 +2031,21 @@
   /* ---------- LONTANANZA (v1.32) ----------
      Funzione facoltativa, spenta finché non si importa un pacchetto privato («marsa-lontananza-1», da «Su Marsa»). Il pacchetto non è nel repository.
      Meta (senza file) in «marsa.lontananza»; i file (audio e video) come Blob in IndexedDB «marsa-lontananza»; buste aperte in «marsa.lontananzaAperte»,
-     note delle sere in «marsa.lontananzaNote», «cose da raccontarle» in «marsa.raccontare». Funzioni pure e lettura del contenitore: js/lontananza.js;
+     note delle sere in «marsa.lontananzaNote», «marsa.raccontare» non si scrive più (la sezione «Cose da raccontarle» è stata tolta; se esiste, si cancella all’avvio). Funzioni pure e lettura del contenitore: js/lontananza.js;
      testi generici: js/lontananza_testi.js. Il service worker legge il solo record «lontananza-avviso» (nome, periodo, date delle buste chiuse).
      Testo del pacchetto e delle note: sempre textContent (h()). */
   var LO = A.Lontananza || null;
   var CACHE_LONT = 'lontananza-avviso';
   var LONT_DEF = {
     prima: '{nome} sta per partire: {quando}. Da quel momento, ogni giorno qui troverai una busta.',
-    segnale: { buono: 'Il segnale è buono.', poco: 'Il segnale è poco.', nessuno: 'Oggi non c’è segnale: non è una scelta, è la strada.' },
     busta: { chiusa: 'La busta di {nome} per questo giorno è ancora chiusa.', apri: 'Apri la busta', sos: 'Una busta di {nome} per quando è dura' },
-    raccontare: { titolo: 'Cose da raccontarle', aiuto: 'Una riga per ogni cosa da dire quando vi ritrovate.', vuoto: 'Ancora niente.' },
     ritorno: '{nome} torna {quando}.',
-    dopo: '{nome} è tornata. Le buste che hai aperto restano qui.'
+    dopo: 'Le buste che hai aperto restano qui, da rileggere quando vuoi.'
   };
   function lontPacchetto() { return LO ? LO.pulisci(load(K.lontananza, null)) : null; }
   function lontAperte() { return LO ? LO.pulisciAperte(load(K.lontananzaAperte, [])) : []; }
   function lontNote() { return LO ? LO.pulisciNote(load(K.lontananzaNote, {})) : {}; }
-  function lontRaccontato() { return LO ? LO.pulisciRaccontare(load(K.raccontare, [])) : []; }
+  try { localStorage.removeItem(K.raccontare); } catch (e) { /* niente */ }   /* chiave di una versione tolta */
   /* i testi generici, con quelli di riserva se manca una voce */
   function lontTesti() {
     var T = A.LontananzaTesti || {}, o = {};
@@ -2143,7 +2141,7 @@
     var box = h('div', { class: 'lont-rotta' },
       h('h3', { text: r.luogo || 'Oggi' }),
       r.testo ? h('p', { class: 'lont-testo', text: r.testo }) : null,
-      h('p', { class: 'small', text: 'Lì sono le ' + LO.oraLi(now, r.differenza) + '. ' + lontSost(T.segnale[r.segnale] || '', pk, '') }));
+      h('p', { class: 'small', text: 'Lì sono le ' + LO.oraLi(now, r.differenza) + '.' }));
     var t = LO.tappaInCorso(r, now);
     if (t) box.appendChild(h('p', { class: 'lont-tappa' }, h('b', { text: t.ora + ' · ' }), t.testo, h('span', { class: 'lont-ora-it', text: ' · ora italiana' })));
     return box;
@@ -2235,45 +2233,7 @@
     if (s.fonte) card.appendChild(h('p', { class: 'fonte', text: 'Fonti: ' + sost(String(s.fonte)) }));
     return card;
   }
-  /* «Cose da raccontarle»: una riga alla volta, da togliere quando vuoi */
-  function lontRaccontare() {
-    var pk = lontPacchetto();
-    var card = h('div', { class: 'card lont lont-racconta', 'data-lont': 'raccontare' });
-    function ridisegna() {
-      var T0 = lontTesti().raccontare, lista = lontRaccontato(), T = { titolo: lontSost(T0.titolo, pk, ''), aiuto: lontSost(T0.aiuto, pk, ''), vuoto: lontSost(T0.vuoto, pk, '') };
-      clear(card);
-      card.appendChild(h('h3', { text: T.titolo }));
-      card.appendChild(h('p', { class: 'small', text: T.aiuto }));
-      var ta = h('textarea', { rows: '2', maxlength: String(LO.MAX_RACCONTO), 'aria-label': T.titolo, class: 'lont-racconto-nuovo' });
-      card.appendChild(ta);
-      card.appendChild(h('div', { class: 'row-btns' }, h('button', { class: 'btn', type: 'button', text: 'Aggiungi', onclick: function () {
-        var t = ta.value.trim().slice(0, LO.MAX_RACCONTO);
-        if (!t) return;
-        var l = lontRaccontato();
-        if (l.length >= 300) return;
-        l.push({ data: oggiCal(), testo: t });
-        save(K.raccontare, l);
-        ridisegna();
-      } })));
-      if (!lista.length) { card.appendChild(h('p', { class: 'small lont-vuoto', text: T.vuoto })); return; }
-      var ul = h('ul', { class: 'lont-lista' });
-      lista.forEach(function (r, i) {
-        ul.appendChild(h('li', null,
-          h('span', { class: 'lont-r-data', text: giornoMese(r.data) + ' · ' }),
-          h('span', { class: 'lont-r-testo', text: r.testo }),
-          h('button', { class: 'chip', type: 'button', text: 'Togli', 'aria-label': 'Togli: ' + r.testo.slice(0, 40), onclick: function () {
-            var l = lontRaccontato();
-            l.splice(i, 1);
-            save(K.raccontare, l);
-            ridisegna();
-          } })));
-      });
-      card.appendChild(ul);
-    }
-    ridisegna();
-    return card;
-  }
-  /* in cima alla pagina iniziale: la scheda, la sera e le cose da raccontarle (la sera solo da inizio al giorno dopo fine; le cose da raccontare fino al ritorno) */
+  /* in cima alla pagina iniziale: la scheda e la sera (la sera solo da inizio al giorno dopo fine) */
   function schedaLontananza() {
     if (!LO) return null;
     var pk = lontPacchetto();
@@ -2283,10 +2243,9 @@
     if (sc) wrap.appendChild(sc);
     var f = LO.fase(pk, LO.adesso(new Date()));
     if (f === 'durante') { var se = lontSera(pk); if (se) wrap.appendChild(se); }
-    if (f === 'durante' || f === 'nulla') wrap.appendChild(lontRaccontare());   /* dopo il ritorno restano nella pagina #lontananza */
     return wrap.firstChild ? wrap : null;
   }
-  /* la pagina #lontananza: le buste aperte, da rileggere, e le cose da raccontarle */
+  /* la pagina #lontananza: le buste aperte, da rileggere */
   function disegnaLontananza() {
     var el = $('#lont-pagina'), pk = lontPacchetto();
     if (!el || !pk) return;
@@ -2297,7 +2256,6 @@
     var fatte = pk.buste.filter(function (b) { return LO.statoBusta(pk, b.data, aperte, now) === 'aperta'; }).reverse();
     if (!fatte.length) el.appendChild(h('p', { class: 'small', text: 'Non hai ancora aperto nessuna busta.' }));
     fatte.forEach(function (b) { el.appendChild(h('div', { class: 'card lont' }, lontBusta(pk, b, aperte, now, urls, disegnaLontananza))); });
-    el.appendChild(lontRaccontare());
     el.appendChild(h('div', { class: 'row-btns' }, h('a', { class: 'btn btn-ghost', href: '#stasera', text: 'Torna a Oggi' })));
   }
   /* «Stasera è dura»: una riga in più, solo con il pacchetto, la busta SOS e il periodo giusto */
@@ -2364,7 +2322,7 @@
       if (f) lontImporta(f);
     });
     $('#lont-rimuovi').addEventListener('click', function () {
-      if (!confirm('Togliere il pacchetto da questo telefono? Le tue note e le cose da raccontare restano.')) return;
+      if (!confirm('Togliere il pacchetto da questo telefono? Le tue note restano.')) return;
       try { localStorage.removeItem(K.lontananza); } catch (e) { /* niente */ }
       Promise.resolve(LO ? LO.svuotaMedia() : null).then(lontAggiornaSW).then(function () {
         lontUI();
