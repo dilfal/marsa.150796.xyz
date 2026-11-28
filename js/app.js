@@ -2130,7 +2130,7 @@
     if (st === 'aperta') { box.appendChild(lontContenuto(b.testo, b.audio, b.video, urls, b.nota, b.immagine)); return box; }
     /* con la sola nota il testo non nomina lei: non è un messaggio suo */
     box.appendChild(h('p', { text: LO.soloNota(b) ? 'Questa busta è per un altro giorno. Per ora resta chiusa.' : lontSost(T.busta.chiusa, pk, dataLunga(b.data)) }));
-    if (st === 'da-aprire') box.appendChild(h('button', { class: 'btn', type: 'button', text: T.busta.apri, onclick: function () {
+    if (st === 'da-aprire') box.appendChild(h('button', { class: 'btn', type: 'button', text: b.data === now.d ? T.busta.apri : 'Apri la busta', onclick: function () {
       var a = lontAperte();
       if (a.indexOf(b.data) < 0) a.push(b.data);
       save(K.lontananzaAperte, a);
@@ -2275,7 +2275,7 @@
     if (f === 'durante' && LO.adesso(new Date()).g <= LO.gg(pk.fine)) { var se = lontSera(pk); if (se) wrap.appendChild(se); }   /* niente sera il giorno dopo la fine */
     return wrap.firstChild ? wrap : null;
   }
-  /* la pagina #lontananza: le buste aperte, da rileggere */
+  /* la pagina #lontananza: le buste, da aprire o da rileggere */
   function disegnaLontananza() {
     var el = $('#lont-pagina'), pk = lontPacchetto();
     if (!el || !pk) return;
@@ -2283,9 +2283,11 @@
     clear(el);
     var now = LO.adesso(new Date()), aperte = lontAperte(), urls = lontNuovaLista();
     el.appendChild(h('h2', { text: pk.titolo || 'Lontananza' }));
-    var fatte = pk.buste.filter(function (b) { return LO.statoBusta(pk, b.data, aperte, now) === 'aperta'; }).reverse();
-    if (!fatte.length) el.appendChild(h('p', { class: 'small', text: 'Non hai ancora aperto nessuna busta.' }));
-    fatte.forEach(function (b) { el.appendChild(h('div', { class: 'card lont' }, lontBusta(pk, b, aperte, now, urls, disegnaLontananza))); });
+    /* tutte le buste fino a oggi, anche dopo il periodo: la più recente in alto, le aperte da rileggere e le altre ancora da aprire; le future solo chiuse, con la data */
+    var passate = pk.buste.filter(function (b) { return LO.statoBusta(pk, b.data, aperte, now) !== 'futura'; }).reverse();
+    var future = pk.buste.filter(function (b) { return LO.statoBusta(pk, b.data, aperte, now) === 'futura'; });
+    if (!passate.length) el.appendChild(h('p', { class: 'small', text: 'Non c’è ancora nessuna busta da aprire.' }));
+    passate.concat(future).forEach(function (b) { el.appendChild(h('div', { class: 'card lont' }, lontBusta(pk, b, aperte, now, urls, disegnaLontananza))); });
     el.appendChild(h('div', { class: 'row-btns' }, h('a', { class: 'btn btn-ghost', href: '#stasera', text: 'Torna a Oggi' })));
   }
   /* «Stasera è dura»: una riga in più, solo con il pacchetto, la busta SOS e il periodo giusto */
