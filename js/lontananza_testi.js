@@ -262,6 +262,10 @@ window.Marsa.LontananzaTesti = {
   prima: 'Hai importato il pacchetto prima dell’inizio. La prima busta si apre {quando}: fino ad allora non c’è niente da fare, solo da sapere che è pronta.',
   busta: {
     chiusa: 'Questa busta è per un altro giorno: {nome} l’ha preparata per quando sarà il momento. Per ora resta chiusa.',
+    oggi: 'C’è una busta per te, oggi.',
+    oggiLei: '{nome} ti ha lasciato una busta per oggi.',
+    passata: 'C’è una busta, ancora da aprire.',
+    passataLei: 'C’è una busta di {nome}, ancora da aprire.',
     apri: 'Apri la busta di oggi',
     sos: 'Una busta di {nome} per quando la senti lontanissima'
   },
