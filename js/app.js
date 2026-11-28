@@ -2290,13 +2290,52 @@
     if (!el || !pk) return;
     lontLiberaTutto();
     clear(el);
-    var now = LO.adesso(new Date()), aperte = lontAperte(), urls = lontNuovaLista();
+    var now = LO.adesso(new Date()), urls = lontNuovaLista(), corrente = null;
     el.appendChild(h('h2', { text: pk.titolo || 'Lontananza' }));
-    /* tutte le buste fino a oggi, anche dopo il periodo: la più recente in alto, le aperte da rileggere e le altre ancora da aprire; le future solo chiuse, con la data */
-    var passate = pk.buste.filter(function (b) { return LO.statoBusta(pk, b.data, aperte, now) !== 'futura'; }).reverse();
-    var future = pk.buste.filter(function (b) { return LO.statoBusta(pk, b.data, aperte, now) === 'futura'; });
+    function stato(b) { return LO.statoBusta(pk, b.data, lontAperte(), now); }
+    function etichetta(b) { var st = stato(b); return st === 'aperta' ? 'aperta' : st === 'da-aprire' ? 'da aprire' : 'chiusa'; }
+    function titoloRiga(b) { return dataLunga(b.data) + (b.testo || b.audio || b.video ? ' · di ' + pk.nome : ''); }
+    /* una busta per volta: i file (immagine, audio, video, anteprima) si creano solo all'apertura e si rilasciano alla chiusura */
+    function chiudi() {
+      if (!corrente) return;
+      lontLibera(urls);
+      clear(corrente.det);
+      corrente.det.hidden = true;
+      corrente.btn.setAttribute('aria-expanded', 'false');
+      corrente = null;
+    }
+    var passate = pk.buste.filter(function (b) { return stato(b) !== 'futura'; }).reverse();
+    var future = pk.buste.filter(function (b) { return stato(b) === 'futura'; });
     if (!passate.length) el.appendChild(h('p', { class: 'small', text: 'Non c’è ancora nessuna busta da aprire.' }));
-    passate.concat(future).forEach(function (b) { el.appendChild(h('div', { class: 'card lont' }, lontBusta(pk, b, aperte, now, urls, disegnaLontananza))); });
+    var elenco = h('div', { class: 'lont-elenco' });
+    passate.forEach(function (b) {
+      var det = h('div', { class: 'lont-dettaglio', hidden: true }), voce = h('div', { class: 'lont-voce' });
+      var btn = h('button', { class: 'lont-riga', type: 'button', 'aria-expanded': 'false' },
+        h('span', { class: 'lont-riga-data', text: titoloRiga(b) }), h('span', { class: 'lont-riga-stato', text: etichetta(b) }));
+      function mostra() {
+        lontLibera(urls);
+        clear(det);
+        det.appendChild(lontBusta(pk, b, lontAperte(), now, urls, mostra));
+        btn.querySelector('.lont-riga-stato').textContent = etichetta(b);
+      }
+      btn.addEventListener('click', function () {
+        var eraQuesta = corrente && corrente.btn === btn;
+        chiudi();
+        if (eraQuesta) return;
+        corrente = { det: det, btn: btn };
+        det.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        mostra();
+      });
+      voce.appendChild(btn);
+      voce.appendChild(det);
+      elenco.appendChild(voce);
+    });
+    future.forEach(function (b) {   /* le future: righe non toccabili, solo la data */
+      elenco.appendChild(h('div', { class: 'lont-riga lont-riga-futura', 'aria-disabled': 'true' },
+        h('span', { class: 'lont-riga-data', text: dataLunga(b.data) }), h('span', { class: 'lont-riga-stato', text: 'chiusa' })));
+    });
+    el.appendChild(elenco);
     el.appendChild(h('div', { class: 'row-btns' }, h('a', { class: 'btn btn-ghost', href: '#stasera', text: 'Torna a Oggi' })));
   }
   /* «Stasera è dura»: una riga in più, solo con il pacchetto, la busta SOS e il periodo giusto */
