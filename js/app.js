@@ -2191,11 +2191,11 @@
       box.appendChild(h('h2', { text: pk.titolo || 'Lontananza' }));
       if (f === 'prima') { box.appendChild(h('p', { text: lontSost(T.prima, pk, lontQuando(pk.inizio)) })); return true; }
       if (f === 'dopo') {
-        var seraRitorno = LO.indiceRitorno(pk, now) >= 0;   /* nelle tre sere dopo il ritorno: «Dopo il ritorno», la sera, niente busta del giorno */
+        var seraRitorno = LO.indiceRitorno(pk, now) >= 0;   /* nelle tre sere dopo il ritorno: la busta di oggi (se c'è), poi «Dopo il ritorno» e la sera; niente rotta */
+        var ultima = seraRitorno || LO.nelPeriodo(pk, now) ? LO.bustaDel(pk, now.d) : null;   /* una busta dopo la fine si apre nel suo giorno */
+        if (ultima) box.appendChild(lontBusta(pk, ultima, lontAperte(), now, urls, riempi));
         if (seraRitorno) box.appendChild(h('p', { class: 'sotto', text: 'Dopo il ritorno' }));
         box.appendChild(h('p', { text: lontSost(T.dopo, pk, lontQuando(pk.ritorno)) }));
-        var ultima = !seraRitorno && LO.nelPeriodo(pk, now) ? LO.bustaDel(pk, now.d) : null;   /* una busta dopo la fine (fino a fine + 1) si apre nel suo giorno */
-        if (ultima) box.appendChild(lontBusta(pk, ultima, lontAperte(), now, urls, riempi));
         box.appendChild(h('div', { class: 'row-btns' }, h('a', { class: 'btn btn-ghost', href: '#lontananza', text: 'Rileggi le buste' })));
         return true;
       }
