@@ -250,8 +250,9 @@
       r.onblocked = function () { no(new Error('IndexedDB bloccato')); };
     });
   }
-  /* sostituisce i file: un clear iniziale, poi un file per transazione (prima il Blob; solo se quel put fallisce, l’ArrayBuffer di quel file,
-     liberato prima del successivo). Se qualcosa va storto a metà, il pacchetto non viene salvato e l’importazione si ferma con l’errore. */
+  /* sostituisce i file: un clear iniziale, poi un file per transazione, sempre come { tipo, dati: ArrayBuffer } (mai Blob: su iOS i Blob
+     in IndexedDB sono file a parte che possono diventare illeggibili); il buffer è liberato prima del file successivo.
+     Se qualcosa va storto a metà, il pacchetto non viene salvato e l’importazione si ferma con l’errore. */
   function transazione(fai) {
     return apriDB().then(function (db) {
       return new Promise(function (ok, no) {
@@ -275,29 +276,60 @@
     function prossimo() {
       if (i >= file.length) return Promise.resolve();
       var f = file[i++];
-      return transazione(function (st) { st.put(f.blob, f.nome); }).then(null, function () {
-        return leggiBuffer(f.blob).then(function (buf) {
-          var v = { tipo: f.blob.type, dati: buf };
-          return transazione(function (st) { st.put(v, f.nome); }).then(function () { v = buf = null; });
-        });
+      return leggiBuffer(f.blob).then(function (buf) {
+        var v = { tipo: f.blob.type, dati: buf };
+        return transazione(function (st) { st.put(v, f.nome); }).then(function () { v = buf = null; });
       }).then(prossimo);
     }
     return transazione(function (st) { st.clear(); }).then(prossimo);
   }
-  function leggiMedia(nome) {
+  /* il valore grezzo salvato (Blob di una versione vecchia, record { dati, tipo }, o undefined); null se la lettura fallisce */
+  function leggiGrezzo(nome) {
     return apriDB().then(function (db) {
       return new Promise(function (ok) {
         var q;
         try { q = db.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get(nome); } catch (e) { db.close(); ok(null); return; }
-        q.onsuccess = function () {
-          var v = q.result;
-          db.close();
-          if (v && typeof v === 'object' && v.dati && !(typeof Blob !== 'undefined' && v instanceof Blob)) v = new Blob([v.dati], { type: typeof v.tipo === 'string' ? v.tipo : '' });
-          ok(v || null);
-        };
+        q.onsuccess = function () { db.close(); ok(q.result === undefined ? null : q.result); };
         q.onerror = function () { db.close(); ok(null); };
       });
     }).catch(function () { return null; });
+  }
+  var ILLEGGIBILI = [];   /* nomi dei file che la migrazione non è riuscita a leggere (solo in memoria) */
+  function eBlob(v) { return typeof Blob !== 'undefined' && v instanceof Blob; }
+  function eBuffer(d) { return d instanceof ArrayBuffer || (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView && ArrayBuffer.isView(d)); }
+  function leggiMedia(nome) {
+    return leggiGrezzo(nome).then(function (v) {
+      if (!v || typeof v !== 'object') return null;
+      if (eBlob(v)) return v;
+      if (!eBuffer(v.dati)) return null;
+      try { return new Blob([v.dati], { type: typeof v.tipo === 'string' ? v.tipo : '' }); } catch (e) { return null; }
+    });
+  }
+  /* una volta per avvio: ogni Blob salvato da una versione vecchia è letto e riscritto come { tipo, dati }; se non si legge, resta com’è */
+  function migraMedia() {
+    return apriDB().then(function (db) {
+      return new Promise(function (ok) {
+        var q;
+        try { q = db.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).getAllKeys(); } catch (e) { db.close(); ok([]); return; }
+        q.onsuccess = function () { db.close(); ok(q.result || []); };
+        q.onerror = function () { db.close(); ok([]); };
+      });
+    }).then(function (chiavi) {
+      var i = 0;
+      function prossimo() {
+        if (i >= chiavi.length) return Promise.resolve();
+        var nome = chiavi[i++];
+        return leggiGrezzo(nome).then(function (v) {
+          if (!eBlob(v)) return null;
+          return leggiBuffer(v).then(function (buf) {
+            if (!buf || !buf.byteLength) throw new Error('vuoto');
+            var r = { tipo: v.type, dati: buf };
+            return transazione(function (st) { st.put(r, nome); }).then(function () { r = buf = null; });
+          }).catch(function () { if (ILLEGGIBILI.indexOf(nome) < 0) ILLEGGIBILI.push(nome); });
+        }).then(prossimo);
+      }
+      return prossimo();
+    }).catch(function () { /* niente */ });
   }
   function svuotaMedia() {
     return apriDB().then(function (db) {
@@ -325,7 +357,7 @@
     pulisci: pulisci, pulisciAperte: pulisciAperte, pulisciNote: pulisciNote,
     fase: fase, nelPeriodo: nelPeriodo, bustaDel: bustaDel, apribile: apribile, statoBusta: statoBusta, soloNota: soloNota, giornoSettimana: giornoSettimana, venerdi: venerdi, rottaDi: rottaDi,
     oraLi: oraLi, tappaInCorso: tappaInCorso, indiceSera: indiceSera, indiceRitorno: indiceRitorno, avviso: avviso, nomiMedia: nomiMedia,
-    leggiContenitore: leggiContenitore, salvaMedia: salvaMedia, leggiMedia: leggiMedia, svuotaMedia: svuotaMedia, eliminaDB: eliminaDB
+    leggiContenitore: leggiContenitore, salvaMedia: salvaMedia, leggiMedia: leggiMedia, migraMedia: migraMedia, illeggibili: ILLEGGIBILI, svuotaMedia: svuotaMedia, eliminaDB: eliminaDB
   };
   A.Lontananza = Lontananza;
   if (typeof module !== 'undefined' && module.exports) module.exports = Lontananza;
