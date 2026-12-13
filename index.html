@@ -363,6 +363,22 @@
       <p class="small">Marsa dirà al server di Maladh soltanto “pausa sì” o “pausa no”, legato a un codice casuale: nessuna data, nessuno storico.</p>
     </div>
     <p class="small" id="ciclo-stato" role="status" aria-live="polite"></p>
+    <h3>Copia di sicurezza</h3>
+    <p class="small">Ogni tanto salva una copia e tienila in File o su iCloud. Se cambi telefono, o se l’app perde i dati, la ricarichi da qui. Contiene le tue note: tienila in un posto solo tuo.</p>
+    <label class="copia-check" id="copia-profilo-riga" for="copia-profilo" hidden><input type="checkbox" id="copia-profilo"><span>Includi il profilo personale</span></label>
+    <div class="row-btns">
+      <button class="btn btn-ghost" id="copia-salva" type="button">Salva una copia</button>
+      <label class="btn btn-ghost" for="copia-file" id="copia-file-etichetta">Ricarica una copia</label>
+      <input id="copia-file" class="sr" type="file" accept=".json,application/json">
+    </div>
+    <div id="copia-conferma" hidden>
+      <p id="copia-conferma-testo"></p>
+      <div class="row-btns">
+        <button class="btn" id="copia-si" type="button">Sì, ricaricala</button>
+        <button class="btn btn-ghost" id="copia-no" type="button">Annulla</button>
+      </div>
+    </div>
+    <p class="small" id="copia-hint" role="status" aria-live="polite"></p>
     <h3>I tuoi dati</h3>
     <p class="small">Le tue note restano nel telefono (memoria del browser), senza account. Se cancelli i dati del sito, spariscono.</p>
     <div class="row-btns">

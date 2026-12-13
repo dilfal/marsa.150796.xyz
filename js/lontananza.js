@@ -159,6 +159,12 @@
     var i = now.g - gg(pk.inizio.slice(0, 10));
     return i < 0 ? 0 : Math.min(i, quante - 1);
   }
+  /* sere del ritorno: i tre giorni dopo il giorno del ritorno (ritorno + 1, + 2, + 3), solo da 'dopo'. Indice 0-2, oppure -1 */
+  function indiceRitorno(pk, now) {
+    if (!pk || fase(pk, now) !== 'dopo') return -1;
+    var i = now.g - gg(pk.ritorno.slice(0, 10)) - 1;
+    return i >= 0 && i <= 2 ? i : -1;
+  }
   /* giorno della settimana di un «AAAA-MM-GG» (0 = domenica) */
   function giornoSettimana(d) { var n = gg(d); return n === null ? null : (n + 4) % 7; }
   /* il venerdì dentro il periodo (da inizio a fine + 1): 'primo' il primo venerdì del periodo, 'altro' i successivi, null in ogni altro giorno */
@@ -318,7 +324,7 @@
     gg: gg, data: data, ora: ora, momento: momento, adesso: adesso,
     pulisci: pulisci, pulisciAperte: pulisciAperte, pulisciNote: pulisciNote,
     fase: fase, nelPeriodo: nelPeriodo, bustaDel: bustaDel, apribile: apribile, statoBusta: statoBusta, soloNota: soloNota, giornoSettimana: giornoSettimana, venerdi: venerdi, rottaDi: rottaDi,
-    oraLi: oraLi, tappaInCorso: tappaInCorso, indiceSera: indiceSera, avviso: avviso, nomiMedia: nomiMedia,
+    oraLi: oraLi, tappaInCorso: tappaInCorso, indiceSera: indiceSera, indiceRitorno: indiceRitorno, avviso: avviso, nomiMedia: nomiMedia,
     leggiContenitore: leggiContenitore, salvaMedia: salvaMedia, leggiMedia: leggiMedia, svuotaMedia: svuotaMedia, eliminaDB: eliminaDB
   };
   A.Lontananza = Lontananza;

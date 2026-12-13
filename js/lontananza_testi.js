@@ -258,6 +258,67 @@ window.Marsa.SereLontananza = [
   }
 ];
 
+/* Le tre sere dopo il ritorno: nei giorni ritorno + 1, + 2 e + 3 (non il giorno stesso del ritorno). Stessa struttura delle sere della lontananza.
+   Parafrasi originali; `{nome}` al massimo una volta per sera. */
+window.Marsa.SereRitorno = [
+  {
+    titolo: 'Il primo giorno dopo',
+    sotto: 'Dopo aver tenuto a lungo, il corpo si può sciogliere.',
+    testo: [
+      'Per due settimane hai tenuto: i giorni, le sere, la mancanza. Adesso che {nome} è tornata, il corpo può mollare tutto insieme, e a volte la stanchezza arriva proprio ora.',
+      'Si può essere contente e svuotate nello stesso momento. Si può essere felici e irritabili, vicine e un po’ scontrose. Due emozioni che stanno insieme non si cancellano a vicenda, e non vogliono dire che qualcosa non va.',
+      'Non devi sentirti in un modo solo. Basta accorgerti di come stai davvero, senza correggerlo.'
+    ],
+    pratica: [
+      'Siediti comoda e appoggia i piedi per terra.',
+      'Dì a voce bassa due emozioni insieme, per esempio: «Sono contenta e sono stanca.»',
+      'Se ti viene, prova con un’altra coppia: «Sono felice e sono irritata.»',
+      'Fai tre respiri lenti, con l’uscita più lunga dell’entrata.',
+      'Lascia che le due cose restino lì, una accanto all’altra.'
+    ],
+    campo: { etichetta: 'Cosa ti ha sorpresa di oggi?', aiuto: 'Una cosa piccola, bella o strana, che non ti aspettavi.' },
+    fonte: 'Marsha Linehan, DBT Skills Training Handouts: le emozioni, la mente saggia'
+  },
+  {
+    titolo: 'Le attese',
+    sotto: 'Un’aspettativa non è un fatto.',
+    testo: [
+      'Nella distanza la mente immagina il ritorno: come sarà, che cosa ci diremo, come ci guarderemo. Poi arriva la realtà, che di solito è più piccola e più normale di quella immaginata.',
+      'Lo scarto tra le due può far male e somigliare a un rifiuto. Spesso è solo una differenza: tra quello che avevi costruito dentro e quello che è successo davvero, in un giorno qualunque, con due persone stanche.',
+      'Le trappole di pensiero hanno un nome, e una di queste si chiama «leggere nel pensiero»: decidere che cosa sente o vuole l’altra persona senza che l’abbia detto. Un’aspettativa è un’immagine tua. Un fatto è ciò che potresti mostrare a un’estranea.'
+    ],
+    pratica: [
+      'Scrivi un’aspettativa che avevi sul ritorno, con le tue parole.',
+      'Accanto, scrivi che cosa è successo davvero, senza aggettivi.',
+      'Guarda la differenza tra le due righe: è una distanza tra immagine e realtà, non un giudizio su di te.',
+      'Chiediti: c’è qualcosa che ho deciso al posto di {nome}, senza averglielo chiesto?',
+      'Se vuoi, trasforma una delle due in una domanda da fare, con calma.'
+    ],
+    campo: { etichetta: 'Mi aspettavo… ed è successo…', aiuto: 'Un’aspettativa, e accanto che cosa è andato davvero così.' },
+    fonte: 'Marsha Linehan, DBT Skills Training Handouts: verificare i fatti',
+    get: { vai: 'guida/trappole', testo: 'Rileggi le trappole di pensiero nella Guida di Diario GET: quale ti ha fatto compagnia, in questi giorni?' }
+  },
+  {
+    titolo: 'Ritrovare il ritmo',
+    sotto: 'Sonno, pasti, gruppo: le piccole cose che ti tengono stabile.',
+    testo: [
+      'Dopo un periodo fuori dall’ordinario, riprendere il ritmo di prima è un modo concreto di restare stabili: dormire a orari regolari, fare i pasti, rivedere il gruppo, tornare alle abitudini che ti fanno bene.',
+      'Il GET lo dice in un altro modo: la soglia si alza quando il corpo è curato. Non serve rifare tutto in un giorno. Basta una cosa per volta, la più piccola.',
+      'E se ti serve qualcosa dagli altri, puoi chiederla con parole semplici. Un DEAR MAN in piccolo: descrivi che cosa è successo, di’ che cosa senti, chiedi una cosa sola.'
+    ],
+    pratica: [
+      'Scegli una sola abitudine da riprendere questa settimana: l’ora della nanna, un pasto, il gruppo.',
+      'Descrivi la situazione in una riga, come un fatto: «In questi giorni ho dormito poco.»',
+      'Di’ che cosa senti: «Mi sento un po’ in affanno.»',
+      'Chiedi una cosa sola, piccola e possibile, per i prossimi giorni.',
+      'Scrivila come la diresti a {nome} o a chi ti sta vicino, e rileggila a voce bassa.'
+    ],
+    campo: { etichetta: 'La mia richiesta piccola, per i prossimi giorni', aiuto: 'Descrivo, dico che cosa sento, chiedo una cosa sola.' },
+    fonte: 'Marsha Linehan, DBT Skills Training Handouts: efficacia interpersonale (DEAR MAN); il modello dei Gruppi Esperienziali Terapeutici',
+    get: { vai: 'pian', testo: 'Pianifica la settimana in Diario GET: sonno, pasti, gruppo e una cosa tua.' }
+  }
+];
+
 window.Marsa.LontananzaTesti = {
   prima: 'Hai importato il pacchetto prima dell’inizio. La prima busta si apre {quando}: fino ad allora non c’è niente da fare, solo da sapere che è pronta.',
   busta: {

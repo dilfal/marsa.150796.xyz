@@ -2191,8 +2191,10 @@
       box.appendChild(h('h2', { text: pk.titolo || 'Lontananza' }));
       if (f === 'prima') { box.appendChild(h('p', { text: lontSost(T.prima, pk, lontQuando(pk.inizio)) })); return true; }
       if (f === 'dopo') {
+        var seraRitorno = LO.indiceRitorno(pk, now) >= 0;   /* nelle tre sere dopo il ritorno: «Dopo il ritorno», la sera, niente busta del giorno */
+        if (seraRitorno) box.appendChild(h('p', { class: 'sotto', text: 'Dopo il ritorno' }));
         box.appendChild(h('p', { text: lontSost(T.dopo, pk, lontQuando(pk.ritorno)) }));
-        var ultima = LO.nelPeriodo(pk, now) ? LO.bustaDel(pk, now.d) : null;   /* una busta dopo la fine (fino a fine + 1) si apre nel suo giorno */
+        var ultima = !seraRitorno && LO.nelPeriodo(pk, now) ? LO.bustaDel(pk, now.d) : null;   /* una busta dopo la fine (fino a fine + 1) si apre nel suo giorno */
         if (ultima) box.appendChild(lontBusta(pk, ultima, lontAperte(), now, urls, riempi));
         box.appendChild(h('div', { class: 'row-btns' }, h('a', { class: 'btn btn-ghost', href: '#lontananza', text: 'Rileggi le buste' })));
         return true;
@@ -2235,11 +2237,11 @@
     return h('div', { class: 'row-btns' }, h('a', { class: 'btn btn-ghost', href: href, text: typeof v.testo === 'string' && v.testo ? v.testo : nome }));
   }
   /* la sera della lontananza del giorno (una di quattordici, dal giorno di partenza) */
-  function lontSera(pk) {
-    var L = A.SereLontananza, sost = function (t) { return lontSost(t, pk, ''); };
+  function lontSera(pk, ritorno) {
+    var L = ritorno ? A.SereRitorno : A.SereLontananza, sost = function (t) { return lontSost(t, pk, ''); };
     if (!Array.isArray(L) || !L.length) return null;
     var now = LO.adesso(new Date());
-    var s = L[LO.indiceSera(pk, now, L.length)];
+    var s = L[ritorno ? LO.indiceRitorno(pk, now) : LO.indiceSera(pk, now, L.length)];
     if (!s || typeof s !== 'object') return null;
     /* la sera per intero solo dalle 17:00; prima, una riga sola, senza campi né esercizi */
     if (now.m < 17 * 60) return h('div', { class: 'card lont lont-anteprima', 'data-lont': 'sera-anteprima' }, h('p', { class: 'small', text: 'Stasera: ' + sost(String(s.titolo || '')) }));
@@ -2281,6 +2283,7 @@
     var sc = lontScheda(pk);
     if (sc) wrap.appendChild(sc);
     var f = LO.fase(pk, LO.adesso(new Date()));
+    if (f === 'dopo' && LO.indiceRitorno(pk, LO.adesso(new Date())) >= 0) { var sr = lontSera(pk, true); if (sr) wrap.appendChild(sr); }   /* le tre sere dopo il ritorno */
     if (f === 'durante' && LO.adesso(new Date()).g <= LO.gg(pk.fine)) { var se = lontSera(pk); if (se) wrap.appendChild(se); }   /* niente sera il giorno dopo la fine */
     return wrap.firstChild ? wrap : null;
   }
@@ -2419,6 +2422,8 @@
     $('#info-nome').value = load(K.nome, '');
     cicloUI();
     lontUI();
+    copiaAggiornaUI();
+    $('#copia-conferma').hidden = true; $('#copia-hint').textContent = '';
     var din = $('#dlg-info .dlg-in'), dh = din && din.querySelector('.dlg-head');
     if (dh) mettiTestata(din, dh.nextSibling, 'su-marsa');   /* testata di «Su Marsa» (quando il file è pronto) */
     var v = A.Version;
@@ -2450,6 +2455,121 @@
       location.reload();
     });
   });
+  /* ---------- copia di sicurezza completa (formato marsa-copia-1) ----------
+     Dentro: tutte le chiavi marsa.* di localStorage. Fuori: marsa.profilo (solo con la casella), marsa.lontananza (meta del
+     pacchetto: senza i file di IndexedDB non serve) e lo stato che appartiene a questo telefono o è temporaneo: marsa.notifiche
+     (iscrizione push del dispositivo), marsa.vista (ultimo suggerimento mostrato), marsa.cicloChiesto (domanda già fatta oggi),
+     marsa.maladhPausa e marsa.maladhSospeso (stato della pausa sul server), marsa.raccontare (chiave di una versione tolta).
+     IndexedDB non si tocca mai. */
+  var COPIA_FORMATO = 'marsa-copia-1';
+  var COPIA_ESCLUSE = [K.lontananza, K.notifiche, K.vista, K.cicloChiesto, K.maladhPausa, K.maladhSospeso, K.raccontare];
+  var copiaPronta = null;   /* dati letti e validati, in attesa del sì */
+  function copiaChiavi() {
+    var out = [];
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('marsa.') === 0) out.push(k); } } catch (e) { /* niente */ }
+    return out;
+  }
+  function copiaAggiornaUI() {
+    var c = grezzo(K.profilo) !== null;
+    $('#copia-profilo-riga').hidden = !c;
+    if (!c) $('#copia-profilo').checked = false;
+  }
+  function copiaMsg(t) { $('#copia-hint').textContent = t; }
+  function copiaSalva() {
+    var inclProf = !$('#copia-profilo-riga').hidden && $('#copia-profilo').checked;
+    var dati = {};
+    copiaChiavi().forEach(function (k) {
+      if (COPIA_ESCLUSE.indexOf(k) >= 0) return;
+      if (k === K.profilo && !inclProf) return;
+      var v = grezzo(k);
+      if (typeof v === 'string') dati[k] = v;
+    });
+    var ora = new Date(), v = A.Version;
+    var copia = { formato: COPIA_FORMATO, creata: ora.toISOString(), versione: v ? String(v.v) : '', dati: dati };
+    var nome = 'marsa-copia-' + chiaveData(ora) + '.json';
+    var file;
+    try { file = new File([JSON.stringify(copia)], nome, { type: 'application/json' }); } catch (e) { copiaMsg('Non sono riuscita a creare il file su questo telefono.'); return; }
+    function scarica() {
+      try {
+        var a = h('a', { href: URL.createObjectURL(file), download: nome });
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        copiaMsg('Copia salvata. Tienila in un posto solo tuo.');
+      } catch (e) { copiaMsg('Non sono riuscita a creare il file su questo telefono.'); }
+    }
+    var puoCondividere = false;
+    try { puoCondividere = !!(navigator.canShare && navigator.share && navigator.canShare({ files: [file] })); } catch (e) { puoCondividere = false; }
+    if (puoCondividere) {
+      navigator.share({ files: [file], title: 'Copia di Marsa' }).then(function () {
+        copiaMsg('Copia salvata. Tienila in un posto solo tuo.');
+      }).catch(function (e) {
+        if (e && e.name === 'AbortError') { copiaMsg('Non l’ho salvata: puoi riprovare quando vuoi.'); return; }
+        scarica();
+      });
+    } else scarica();
+  }
+  /* Controlla il testo di una copia; restituisce { creata, dati } oppure null. */
+  function copiaLeggi(testo) {
+    var o;
+    try { o = JSON.parse(String(testo)); } catch (e) { return null; }
+    if (!o || typeof o !== 'object' || Array.isArray(o) || o.formato !== COPIA_FORMATO) return null;
+    if (!o.dati || typeof o.dati !== 'object' || Array.isArray(o.dati)) return null;
+    var dati = {}, ok = true;
+    Object.keys(o.dati).forEach(function (k) {
+      if (k.indexOf('marsa.') !== 0 || COPIA_ESCLUSE.indexOf(k) >= 0 || typeof o.dati[k] !== 'string') { ok = false; return; }
+      dati[k] = o.dati[k];
+    });
+    if (!ok) return null;
+    return { creata: typeof o.creata === 'string' ? o.creata : '', dati: dati };
+  }
+  function copiaDataLunga(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+  function copiaSceltaFile(f) {
+    copiaPronta = null;
+    $('#copia-conferma').hidden = true;
+    var sbagliato = 'Questo file non sembra una copia di Marsa.';
+    if (f.size > 5 * 1024 * 1024) { copiaMsg('Il file è troppo grande per essere una copia di Marsa.'); return; }
+    var r = new FileReader();
+    r.onload = function () {
+      var c = copiaLeggi(r.result);
+      if (!c) { copiaMsg(sbagliato); return; }
+      copiaPronta = c;
+      var dl = copiaDataLunga(c.creata);
+      $('#copia-conferma-testo').textContent = (dl ? 'Questa copia è del ' + dl + '. ' : 'Questa copia non ha la data. ') + 'Sostituisce le note e le impostazioni di questo telefono.';
+      $('#copia-conferma').hidden = false;
+      copiaMsg('');
+    };
+    r.onerror = function () { copiaMsg('Non sono riuscita a leggere il file.'); };
+    r.readAsText(f);
+  }
+  function copiaRicarica() {
+    var c = copiaPronta;
+    if (!c) return;
+    copiaPronta = null;
+    try {
+      copiaChiavi().forEach(function (k) {
+        if (COPIA_ESCLUSE.indexOf(k) >= 0) return;
+        if (k === K.profilo && !Object.prototype.hasOwnProperty.call(c.dati, k)) return;   /* il profilo resta se la copia non ne ha uno */
+        localStorage.removeItem(k);
+      });
+      Object.keys(c.dati).forEach(function (k) { localStorage.setItem(k, c.dati[k]); });
+    } catch (e) { copiaMsg('Non sono riuscita a ricaricare la copia su questo telefono.'); return; }
+    location.hash = '#stasera';
+    location.reload();
+  }
+  $('#copia-salva').addEventListener('click', copiaSalva);
+  $('#copia-file').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    this.value = '';
+    if (f) copiaSceltaFile(f);
+  });
+  $('#copia-si').addEventListener('click', copiaRicarica);
+  $('#copia-no').addEventListener('click', function () { copiaPronta = null; $('#copia-conferma').hidden = true; copiaMsg(''); });
+  copiaAggiornaUI();
+
   /* ---------- importazione del profilo personale (resta solo su questo telefono) ---------- */
   function aggiornaProfiloUI() {
     $('#tab-perte').hidden = !PROF;
@@ -2466,7 +2586,7 @@
     if (!save(K.profilo, P)) { hint.textContent = 'Non sono riuscita a salvarlo su questo telefono.'; return false; }
     PROF = P;
     if (duraPronta) costruisciDuraProfilo();
-    aggiornaProfiloUI();
+    aggiornaProfiloUI(); copiaAggiornaUI();
     $('#profilo-box').hidden = true;
     $('#profilo-testo').value = '';
     S = null;   /* le note «Per te» entrano subito nelle risposte */
@@ -2495,7 +2615,7 @@
     try { localStorage.removeItem(K.profilo); } catch (e) { /* niente */ }
     PROF = null;
     if (duraPronta) costruisciDuraProfilo();
-    aggiornaProfiloUI();
+    aggiornaProfiloUI(); copiaAggiornaUI();
     S = null;
     $('#profilo-hint').textContent = 'Profilo rimosso.';
     if (location.hash === '#perte') location.hash = '#stasera'; else route();
