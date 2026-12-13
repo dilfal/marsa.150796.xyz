@@ -265,7 +265,7 @@ window.Marsa.SereRitorno = [
     titolo: 'Il primo giorno dopo',
     sotto: 'Dopo aver tenuto a lungo, il corpo si può sciogliere.',
     testo: [
-      'Per due settimane hai tenuto: i giorni, le sere, la mancanza. Adesso che {nome} è tornata, il corpo può mollare tutto insieme, e a volte la stanchezza arriva proprio ora.',
+      'Per tutto questo tempo hai tenuto: i giorni, le sere, la mancanza. Adesso che {nome} è di nuovo qui, il corpo può mollare tutto insieme, e a volte la stanchezza arriva proprio ora.',
       'Si può essere contente e svuotate nello stesso momento. Si può essere felici e irritabili, vicine e un po’ scontrose. Due emozioni che stanno insieme non si cancellano a vicenda, e non vogliono dire che qualcosa non va.',
       'Non devi sentirti in un modo solo. Basta accorgerti di come stai davvero, senza correggerlo.'
     ],
@@ -284,8 +284,8 @@ window.Marsa.SereRitorno = [
     sotto: 'Un’aspettativa non è un fatto.',
     testo: [
       'Nella distanza la mente immagina il ritorno: come sarà, che cosa ci diremo, come ci guarderemo. Poi arriva la realtà, che di solito è più piccola e più normale di quella immaginata.',
-      'Lo scarto tra le due può far male e somigliare a un rifiuto. Spesso è solo una differenza: tra quello che avevi costruito dentro e quello che è successo davvero, in un giorno qualunque, con due persone stanche.',
-      'Le trappole di pensiero hanno un nome, e una di queste si chiama «leggere nel pensiero»: decidere che cosa sente o vuole l’altra persona senza che l’abbia detto. Un’aspettativa è un’immagine tua. Un fatto è ciò che potresti mostrare a un’estranea.'
+      'Lo scarto tra le due può far male e somigliare a un rifiuto. Spesso è solo una differenza. Da una parte c’è quello che avevi costruito dentro. Dall’altra, quello che è successo davvero, in un giorno qualunque, con due persone stanche.',
+      'Le trappole di pensiero hanno un nome. Una si chiama «leggere nel pensiero». Vuol dire decidere che cosa sente o vuole l’altra persona senza che l’abbia detto. Un’aspettativa è un’immagine tua. Un fatto è ciò che potresti mostrare a un’estranea.'
     ],
     pratica: [
       'Scrivi un’aspettativa che avevi sul ritorno, con le tue parole.',

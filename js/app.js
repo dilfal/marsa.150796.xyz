@@ -2549,14 +2549,22 @@
     var c = copiaPronta;
     if (!c) return;
     copiaPronta = null;
+    /* tutto o niente: prima si ricordano i valori di ogni chiave che si tocca, e se qualcosa non va si rimette com'era */
+    var toglibili = copiaChiavi().filter(function (k) {
+      return COPIA_ESCLUSE.indexOf(k) < 0 && !(k === K.profilo && !Object.prototype.hasOwnProperty.call(c.dati, k));   /* il profilo resta se la copia non ne ha uno */
+    });
+    var prima = {};
+    toglibili.concat(Object.keys(c.dati)).forEach(function (k) { if (!(k in prima)) prima[k] = grezzo(k); });
     try {
-      copiaChiavi().forEach(function (k) {
-        if (COPIA_ESCLUSE.indexOf(k) >= 0) return;
-        if (k === K.profilo && !Object.prototype.hasOwnProperty.call(c.dati, k)) return;   /* il profilo resta se la copia non ne ha uno */
-        localStorage.removeItem(k);
-      });
+      toglibili.forEach(function (k) { localStorage.removeItem(k); });
       Object.keys(c.dati).forEach(function (k) { localStorage.setItem(k, c.dati[k]); });
-    } catch (e) { copiaMsg('Non sono riuscita a ricaricare la copia su questo telefono.'); return; }
+    } catch (e) {
+      Object.keys(prima).forEach(function (k) {
+        try { if (prima[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, prima[k]); } catch (x) { /* niente */ }
+      });
+      copiaMsg('Non sono riuscita a ricaricare la copia: i tuoi dati sono rimasti come prima.');
+      return;
+    }
     location.hash = '#stasera';
     location.reload();
   }
