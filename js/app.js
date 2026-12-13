@@ -2085,7 +2085,39 @@
     return p.then(function () { return LO ? LO.eliminaDB() : null; });
   }
 
-  /* audio o video dal Blob salvato: l’elemento c’è subito, la sorgente arriva dopo */
+  /* carica un file della busta in un elemento (audio, video o img): al primo errore di lettura o dell'elemento un solo nuovo tentativo
+     (rilettura da IndexedDB e nuovo indirizzo); se fallisce ancora, al posto dell'elemento una riga calma e il resto della busta resta */
+  function lontCarica(nome, urls, el, ripiazza, cosa) {
+    var provato = false, ultimo = null, finito = false;
+    function errore() {
+      if (finito) return;
+      finito = true;
+      var pos = ripiazza || el;
+      if (!pos.parentNode) return;
+      pos.parentNode.replaceChild(h('p', { class: 'small lont-errore', text: 'Questo ' + cosa + ' non si apre più su questo telefono. Per riaverlo, importa di nuovo il pacchetto da «Su Marsa»: le buste aperte e le tue note restano.' }), pos);
+    }
+    function fallisce() {
+      if (finito || !(ripiazza || el).parentNode) return;
+      if (ultimo) { lontLibera([ultimo]); urls.splice(urls.indexOf(ultimo), 1); ultimo = null; }
+      if (provato) { errore(); return; }
+      provato = true;
+      carica();
+    }
+    function carica() {
+      LO.leggiMedia(nome).then(function (b) {
+        if (finito) return;
+        if (!b) { fallisce(); return; }
+        var u;
+        try { u = URL.createObjectURL(b); } catch (e) { fallisce(); return; }
+        ultimo = u;
+        urls.push(u);
+        el.src = u;
+      });
+    }
+    el.addEventListener('error', fallisce);
+    carica();
+  }
+  /* audio o video dal file salvato: l’elemento c’è subito, la sorgente arriva dopo */
   function lontMedia(tag, nome, urls) {
     var el = tag === 'audio'
       ? h('audio', { controls: true, preload: 'metadata', class: 'lont-media' })
@@ -2096,15 +2128,7 @@
       urls.push(pu);
       el.poster = pu;
     });
-    LO.leggiMedia(nome).then(function (b) {
-      if (!b) {
-        if (el.parentNode) el.parentNode.replaceChild(h('p', { class: 'small', text: 'Questo file non c’è nel pacchetto.' }), el);
-        return;
-      }
-      var u = URL.createObjectURL(b);
-      urls.push(u);
-      el.src = u;
-    });
+    lontCarica(nome, urls, el, null, tag === 'audio' ? 'messaggio vocale' : 'video');
     return el;
   }
   /* testo, audio e video sono la voce di lei; la nota è di Marsa (psicoeducativa), sotto i media, con la sua etichetta */
@@ -2112,12 +2136,7 @@
   function lontImmagine(nome, urls) {
     var box = h('div', { class: 'fascia fascia-piccola lont-immagine', 'aria-hidden': 'true' }), img = h('img', { alt: '', width: '1200', height: '600', decoding: 'async' });
     box.appendChild(img);
-    LO.leggiMedia(nome).then(function (b) {
-      if (!b) { if (box.parentNode) box.parentNode.removeChild(box); return; }
-      var u = URL.createObjectURL(b);
-      urls.push(u);
-      img.src = u;
-    });
+    lontCarica(nome, urls, img, box, 'immagine');
     return box;
   }
   function lontContenuto(testoBusta, audio, video, urls, nota, immagine) {
@@ -2708,6 +2727,8 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) fermaRespiri(); });
 
   route();
+  /* una volta per avvio, dopo il primo disegno e senza bloccare la pagina: i file salvati come Blob da una versione vecchia diventano { tipo, dati } */
+  setTimeout(function () { if (LO && LO.migraMedia && lontPacchetto()) LO.migraMedia(); }, 1500);
   if (!load(K.visto, 0)) apri($('#dlg-benvenuto'));
   cicloAggiornaSW();
   lontAggiornaSW();
