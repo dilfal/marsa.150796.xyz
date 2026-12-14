@@ -321,10 +321,17 @@
         var nome = chiavi[i++];
         return leggiGrezzo(nome).then(function (v) {
           if (!eBlob(v)) return null;
-          return leggiBuffer(v).then(function (buf) {
+          var timer;
+          var scadenza = new Promise(function (ok, no) { timer = setTimeout(function () { no(new Error('timeout')); }, 20000); });
+          return Promise.race([leggiBuffer(v), scadenza]).then(function (buf) {
+            clearTimeout(timer);
             if (!buf || !buf.byteLength) throw new Error('vuoto');
             var r = { tipo: v.type, dati: buf };
-            return transazione(function (st) { st.put(r, nome); }).then(function () { r = buf = null; });
+            /* get e put nella stessa transazione: si scrive solo se il record è ancora un Blob (non sostituito né tolto nel frattempo) */
+            return transazione(function (st) {
+              var g = st.get(nome);
+              g.onsuccess = function () { if (eBlob(g.result)) st.put(r, nome); };
+            }).then(function () { r = buf = null; });
           }).catch(function () { if (ILLEGGIBILI.indexOf(nome) < 0) ILLEGGIBILI.push(nome); });
         }).then(prossimo);
       }
