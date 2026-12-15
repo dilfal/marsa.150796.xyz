@@ -429,6 +429,10 @@ dialog::backdrop { background: rgba(5,4,10,.7); }
 .lont-sos-corpo { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--card2); }
 .lont-sos[hidden], .lont-sos-corpo[hidden] { display: none; }
 
+.lont-dettagli { margin: 0 0 12px; }
+.lont-dettagli summary { cursor: pointer; font-weight: 600; color: var(--teal); min-height: 44px; display: flex; align-items: center; }
+.lont-dettagli ul { margin: 4px 0 0; padding-left: 1.2em; line-height: 1.5; }
+.lont-dettagli li { margin: 0 0 8px; }
 .lont-nota { margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
 .lont-nota .lont-etichetta { margin: 0 0 6px; font-size: .85rem; color: var(--muted); }
 .lont-sos-corpo .lont-nota { margin: 0; padding: 0; border: 0; background: transparent; }

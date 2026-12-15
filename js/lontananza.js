@@ -142,7 +142,7 @@
     return o === null ? '' : 'alle ' + (o % 60 ? oraTesto(o) : pad(Math.floor(o / 60)));
   }
   /* le buste speciali scritte nel codice (v1.34): si uniscono al pacchetto importato, senza reimportarlo */
-  var SPECIALI = [{ data: '2026-12-15', ora: '19:00', testo: '(testo nel pacchetto privato)', nota: '', audio: null, video: null, immagine: 'img/buste/rimossa.webp' }];
+  var SPECIALI = [{ data: '2026-12-15', ora: '19:00', testo: '(testo nel pacchetto privato)', nota: '', audio: null, video: null, immagine: 'img/buste/rimossa.webp', dettagli: { titolo: 'Cosa c’è nel pacchetto', voci: ['(voce nel pacchetto privato)', '(voce nel pacchetto privato)', '(voce nel pacchetto privato)', '(voce nel pacchetto privato)', '(voce nel pacchetto privato)'] } }];
   function unisciSpeciali(pk) {
     if (!pk) return pk;
     SPECIALI.forEach(function (sp) {
@@ -152,7 +152,7 @@
       if (i < 0) pk.buste.push(Object.assign({}, sp));
       else {   /* il pacchetto ha già una busta di quel giorno: non si sostituisce, si tiene il suo testo e si aggiunge la speciale */
         var b = pk.buste[i];
-        pk.buste[i] = Object.assign({}, b, { ora: sp.ora, immagine: b.immagine || sp.immagine, testo: b.testo ? b.testo + '\n\n' + sp.testo : sp.testo });
+        pk.buste[i] = Object.assign({}, b, { ora: sp.ora, immagine: b.immagine || sp.immagine, dettagli: b.dettagli || sp.dettagli, testo: b.testo ? b.testo + '\n\n' + sp.testo : sp.testo });
       }
     });
     pk.buste.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
