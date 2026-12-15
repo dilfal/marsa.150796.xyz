@@ -2136,7 +2136,7 @@
   function lontImmagine(nome, urls) {
     var box = h('div', { class: 'fascia fascia-piccola lont-immagine', 'aria-hidden': 'true' }), img = h('img', { alt: '', width: '1200', height: '600', decoding: 'async' });
     box.appendChild(img);
-    if (/^img\//.test(nome)) { img.addEventListener('error', function () { box.hidden = true; }); img.src = nome; return box; }   /* immagine del sito (buste speciali), non da IndexedDB */
+    if (/^img\//.test(nome)) { box.style.aspectRatio = '4 / 3'; img.addEventListener('error', function () { box.hidden = true; }); img.src = nome; return box; }   /* immagine del sito (buste speciali), non da IndexedDB */
     lontCarica(nome, urls, img, box, 'immagine');
     return box;
   }
