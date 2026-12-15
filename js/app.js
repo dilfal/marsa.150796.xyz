@@ -2046,7 +2046,7 @@
     ritorno: '{nome} torna {quando}.',
     dopo: 'Le buste che hai aperto restano qui, da rileggere quando vuoi.'
   };
-  function lontPacchetto() { return LO ? LO.pulisci(load(K.lontananza, null)) : null; }
+  function lontPacchetto() { return LO ? LO.unisciSpeciali(LO.pulisci(load(K.lontananza, null))) : null; }
   function lontAperte() { return LO ? LO.pulisciAperte(load(K.lontananzaAperte, [])) : []; }
   function lontNote() { return LO ? LO.pulisciNote(load(K.lontananzaNote, {})) : {}; }
   try { localStorage.removeItem(K.raccontare); } catch (e) { /* niente */ }   /* chiave di una versione tolta */
@@ -2136,6 +2136,7 @@
   function lontImmagine(nome, urls) {
     var box = h('div', { class: 'fascia fascia-piccola lont-immagine', 'aria-hidden': 'true' }), img = h('img', { alt: '', width: '1200', height: '600', decoding: 'async' });
     box.appendChild(img);
+    if (/^img\//.test(nome)) { img.addEventListener('error', function () { box.hidden = true; }); img.src = nome; return box; }   /* immagine del sito (buste speciali), non da IndexedDB */
     lontCarica(nome, urls, img, box, 'immagine');
     return box;
   }
@@ -2156,7 +2157,7 @@
     /* con la sola nota il testo non nomina lei: non è un messaggio suo */
     /* il testo «per un altro giorno» è solo per le buste future; oggi e nei giorni passati una riga calda, con il nome solo se c'è la voce di lei */
     var lei = !LO.soloNota(b);
-    box.appendChild(h('p', { text: st === 'futura' ? (lei ? lontSost(T.busta.chiusa, pk, dataLunga(b.data)) : 'Questa busta è per un altro giorno. Per ora resta chiusa.')
+    box.appendChild(h('p', { text: st === 'futura' ? (b.ora && b.data === now.d ? 'Questa busta si apre ' + LO.oraBusta(b) + '.' : lei ? lontSost(T.busta.chiusa, pk, dataLunga(b.data)) : 'Questa busta è per un altro giorno. Per ora resta chiusa.')
       : lontSost(b.data === now.d ? (lei ? T.busta.oggiLei : T.busta.oggi) : (lei ? T.busta.passataLei : T.busta.passata), pk, dataLunga(b.data)) }));
     if (st === 'da-aprire') box.appendChild(h('button', { class: 'btn', type: 'button', text: b.data === now.d ? T.busta.apri : 'Apri la busta', onclick: function () {
       var a = lontAperte();

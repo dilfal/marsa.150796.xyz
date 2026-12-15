@@ -1,5 +1,5 @@
 /* Marsa – service worker: tiene l’app in memoria per usarla anche senza rete. */
-var CACHE = 'marsa-v63';
+var CACHE = 'marsa-v64';
 var FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/style.css', 'js/version.js', 'js/contenuti.js', 'js/percorso.js', 'js/percorso_b.js', 'js/arrivo.js', 'js/tecniche.js', 'js/giornata.js', 'js/giornata_temi.js', 'js/accettare.js', 'js/litigi.js', 'js/coppia.js', 'js/ciclo.js', 'js/lontananza_testi.js', 'js/lontananza.js', 'js/notifiche.js', 'js/app.js',
@@ -32,7 +32,7 @@ function nuova(percorso) { return new Request(percorso, { cache: 'reload' }); }
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return Promise.all(FILES.map(function (f) { return c.add(nuova(f)); })).then(function () {
-      return Promise.all(TRACCE.concat(IMMAGINI, IMMAGINI_EXTRA).map(function (t) { return c.add(nuova(t)).catch(function () { /* niente */ }); }));
+      return Promise.all(TRACCE.concat(IMMAGINI, IMMAGINI_EXTRA, ['img/buste/rimossa.webp']).map(function (t) { return c.add(nuova(t)).catch(function () { /* niente */ }); }));
     });
   }).then(function () { return self.skipWaiting(); }));
 });
