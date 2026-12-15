@@ -142,7 +142,7 @@
     return o === null ? '' : 'alle ' + (o % 60 ? oraTesto(o) : pad(Math.floor(o / 60)));
   }
   /* le buste speciali scritte nel codice (v1.34): si uniscono al pacchetto importato, senza reimportarlo */
-  var SPECIALI = [{ data: '2026-12-15', ora: '19:00', testo: 'Caro amore mio, un pensierino da delle isolette lontane, dove ogni pensiero era rivolto a te.', nota: '', audio: null, video: null, immagine: 'img/buste/pensierini-capo-verde.webp' }];
+  var SPECIALI = [{ data: '2026-12-15', ora: '19:00', testo: 'Caro amore mio, un pensierino da delle isolette lontane, dove ogni pensiero era rivolto a te.', nota: '', audio: null, video: null, immagine: 'img/buste/pensierini-capo-verde.webp', dettagli: { titolo: 'Cosa c’è nel pacchetto', voci: ['La toppa di Capo Verde, da cucire sul tuo zaino da trekking: le dieci stelle sono le dieci isole.', 'Le ciambelline al cocco, fatte a mano da Crisolita Monteiro a Mindelo, sull’isola di São Vicente.', 'Il caffè Crioulinho, macinato, caffè di Capo Verde.', 'Le chips di manioca, artigianali, di Santo Antão.', 'Il sapone naturale alla menta, con aloe e olio d’oliva, fatto a Porto Novo, Santo Antão. È fatto per aiutare i bambini di Capo Verde.'] } }];
   function unisciSpeciali(pk) {
     if (!pk) return pk;
     SPECIALI.forEach(function (sp) {
@@ -152,7 +152,7 @@
       if (i < 0) pk.buste.push(Object.assign({}, sp));
       else {   /* il pacchetto ha già una busta di quel giorno: non si sostituisce, si tiene il suo testo e si aggiunge la speciale */
         var b = pk.buste[i];
-        pk.buste[i] = Object.assign({}, b, { ora: sp.ora, immagine: b.immagine || sp.immagine, testo: b.testo ? b.testo + '\n\n' + sp.testo : sp.testo });
+        pk.buste[i] = Object.assign({}, b, { ora: sp.ora, immagine: b.immagine || sp.immagine, dettagli: b.dettagli || sp.dettagli, testo: b.testo ? b.testo + '\n\n' + sp.testo : sp.testo });
       }
     });
     pk.buste.sort(function (a, b) { return a.data < b.data ? -1 : 1; });

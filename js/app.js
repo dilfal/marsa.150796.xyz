@@ -2140,10 +2140,15 @@
     lontCarica(nome, urls, img, box, 'immagine');
     return box;
   }
-  function lontContenuto(testoBusta, audio, video, urls, nota, immagine) {
+  function lontContenuto(testoBusta, audio, video, urls, nota, immagine, dettagli) {
     var box = h('div', { class: 'lont-contenuto' });
     if (immagine) box.appendChild(lontImmagine(immagine, urls));
     if (testoBusta) box.appendChild(h('div', { class: 'lont-testo', text: testoBusta }));
+    if (dettagli && dettagli.voci && dettagli.voci.length) {
+      var ul = h('ul');
+      dettagli.voci.forEach(function (v) { ul.appendChild(h('li', { text: v })); });
+      box.appendChild(h('details', { class: 'lont-dettagli' }, h('summary', { text: dettagli.titolo || 'Dettagli' }), ul));
+    }
     if (audio) box.appendChild(lontMedia('audio', audio, urls));
     if (video) box.appendChild(lontMedia('video', video, urls));
     if (nota) box.appendChild(h('div', { class: 'lont-nota' }, h('p', { class: 'lont-etichetta', text: 'Marsa' }), h('div', { class: 'lont-testo', text: nota })));
@@ -2153,7 +2158,7 @@
   function lontBusta(pk, b, aperte, now, urls, ridisegna) {
     var st = LO.statoBusta(pk, b.data, aperte, now), T = lontTesti();
     var box = h('div', { class: 'lont-busta lont-' + st }, h('p', { class: 'sotto', text: dataLunga(b.data) }));
-    if (st === 'aperta') { box.appendChild(lontContenuto(b.testo, b.audio, b.video, urls, b.nota, b.immagine)); return box; }
+    if (st === 'aperta') { box.appendChild(lontContenuto(b.testo, b.audio, b.video, urls, b.nota, b.immagine, b.dettagli)); return box; }
     /* con la sola nota il testo non nomina lei: non è un messaggio suo */
     /* il testo «per un altro giorno» è solo per le buste future; oggi e nei giorni passati una riga calda, con il nome solo se c'è la voce di lei */
     var lei = !LO.soloNota(b);
