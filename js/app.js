@@ -2732,6 +2732,28 @@
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden) fermaRespiri(); });
 
+  /* ---------- uscita rapida: X in alto, svuota la schermata e porta a un sito neutro (la pagina sostituisce quella dell'app nella cronologia) ---------- */
+  var PAGINA_NEUTRA = 'https://www.internazionale.it/';
+  var TITOLO_APP = document.title;
+  function copri(si) {
+    var c = document.getElementById('copertura');
+    if (!c && si) { c = document.createElement('div'); c.id = 'copertura'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c); }
+    if (c) c.hidden = !si;
+  }
+  function uscitaRapida() {
+    fermaRespiri();
+    document.querySelectorAll('dialog[open]').forEach(function (d) { try { d.close(); } catch (e) { d.removeAttribute('open'); } });
+    document.querySelectorAll('audio, video').forEach(function (m) { try { m.pause(); } catch (e) { /* niente */ } });
+    var main = document.getElementById('main');
+    while (main && main.firstChild) main.removeChild(main.firstChild);
+    window.__ultimoPdf = null; window.__ultimoBackup = null;
+    copri(true);
+    document.title = 'Internazionale';
+    location.replace(PAGINA_NEUTRA);
+  }
+  $('#btn-esci').addEventListener('click', uscitaRapida);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { copri(false); document.title = TITOLO_APP; route(); } });
+
   route();
   /* una volta per avvio, dopo il primo disegno e senza bloccare la pagina: i file salvati come Blob da una versione vecchia diventano { tipo, dati } */
   setTimeout(function () { if (LO && LO.migraMedia && lontPacchetto()) LO.migraMedia(); }, 1500);

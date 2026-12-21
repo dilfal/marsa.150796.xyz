@@ -470,3 +470,7 @@ video.lont-media { max-height: 60vh; object-fit: contain; margin-left: auto; mar
 .copia-check { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 8px 0; }
 .copia-check[hidden] { display: none; }
 .copia-check input { width: 22px; height: 22px; flex: none; }
+
+/* uscita rapida: copertura a tutto schermo mentre si cambia pagina */
+#copertura { position: fixed; inset: 0; z-index: 999; background: #14131c; }
+#copertura[hidden] { display: none; }
