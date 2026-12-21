@@ -4,7 +4,7 @@
    (un’opzione senza `tag` non conta nel riepilogo).
    Base: Visintini (a cura di, 2024), Il modello GET per la personalità borderline (cap. 1, 3 e 4).
    Testi originali, parafrasati: nessun passo è copiato. Niente alcol né sostanze, nessun comportamento nominato.
-   `get` (facoltativo): rimando a Diario GET (diario-get.150796.xyz), che ha già Scheda Crisi, Pianificazione, check-in e Guida:
+   `get` (facoltativo): rimando a Lunario (lunario.150796.xyz), che ha già Scheda Crisi, Pianificazione, check-in e Guida:
    qui non si rifanno. `vai` ammessi: 'crisi' | 'pian' | 'check' | 'guida/<capitolo>'.
    Le risposte si salvano per posizione (indice): dopo la pubblicazione non riordinare e non inserire voci in mezzo. */
 window.Marsa = window.Marsa || {};
@@ -19,7 +19,7 @@ window.Marsa = window.Marsa || {};
         id: 'base-b1', tipo: 'riconosci', multi: false,
         domanda: 'Hai davanti un fine settimana senza impegni. Se ti chiedi «che cosa faccio sabato?», che cosa ti rispondi?',
         fonte: F + 'gruppo di Pianificazione: l’attività, non il luogo; il tempo vuoto',
-        get: { vai: 'pian', testo: 'Prepara il fine settimana nel Diario GET: Pianificazione' },
+        get: { vai: 'pian', testo: 'Prepara il fine settimana in Lunario: Pianificazione' },
         opzioni: [
           { testo: '«Sto a casa»: non ho programmi.', tag: 'dasola', spiegazione: '«Sto a casa» dice dove sei, non che cosa fai. Nel gruppo di Pianificazione si impara a nominare l’attività, anche quando è «dormo fino a tardi e poi giro per casa»: pure il non fare è un fare, e dirlo con un verbo mostra dove il tempo vuoto può pesare. Prova: sabato mattina, che cosa farai?' },
           { testo: 'Aspetto che qualcuno mi proponga qualcosa.', tag: 'cerca', spiegazione: 'Aspettare un invito è cercare vicinanza, ed è sano. Il costo è lasciare ad altri la forma delle tue giornate: se la proposta non arriva, resta il vuoto. Puoi tenere le due cose: la porta aperta, e una cosa piccola decisa da te che c’è comunque.' },
@@ -52,7 +52,7 @@ window.Marsa = window.Marsa || {};
         id: 'base-b4', tipo: 'kit', multi: true,
         domanda: 'Che cosa può entrare nel tuo prossimo fine settimana? Spunta ciò che ti sembra possibile.',
         fonte: F + 'gruppo di Pianificazione: strutturare le giornate con attività piacevoli e necessarie',
-        get: { vai: 'pian', testo: 'Scrivilo nella Pianificazione del Diario GET' },
+        get: { vai: 'pian', testo: 'Scrivilo nella Pianificazione di Lunario' },
         opzioni: [
           { testo: 'Una cosa piacevole, anche piccola.', tag: 'costruisce', spiegazione: 'Le cose piacevoli non sono un premio da meritare: sono parte della cura. Decidila prima (quale, e quando), così non dipende dall’umore del momento.' },
           { testo: 'Una cosa necessaria: la spesa, una lavatrice, una commissione.', tag: 'costruisce', spiegazione: 'Le piccole responsabilità portate a termine danno senso di padronanza, cioè la sensazione di avere in mano la propria giornata. Una sola, non tutte.' },
@@ -70,7 +70,7 @@ window.Marsa = window.Marsa || {};
         id: 'presenza-b1', tipo: 'riconosci', multi: false,
         domanda: 'Un pomeriggio senza niente da fare. Dopo un po’ la mente parte. Dove va, di solito?',
         fonte: F + 'rimuginio, noia e cascata emotiva',
-        get: { vai: 'guida/emozioni', testo: 'Approfondisci nella Guida del Diario GET: «Emozioni e disregolazione»' },
+        get: { vai: 'guida/emozioni', testo: 'Approfondisci nella Guida di Lunario: «Emozioni e disregolazione»' },
         opzioni: [
           { testo: 'Torna su una cosa andata male e la rigira.', tag: 'rimugina', spiegazione: 'È il pensiero circolare, e arriva soprattutto nei momenti del «non fare». Sembra cercare una soluzione, ma alza l’emozione, e l’emozione più alta alimenta altri pensieri: è una cascata. Accorgerti che stai girando in tondo è il primo segnale utile, ed è già un passo fuori dal giro.' },
           { testo: 'Corre avanti, a tutto ciò che potrebbe andare storto.', tag: 'rimugina', spiegazione: 'La mente prova a proteggerti preparandosi al peggio, ma il corpo reagisce come se stesse già succedendo. È la stessa cascata del rimuginio, rivolta al futuro. Una cosa concreta e presente (i piedi a terra, un oggetto in mano) le toglie un po’ di spinta.' },
@@ -121,7 +121,7 @@ window.Marsa = window.Marsa || {};
         id: 'emozioni-b1', tipo: 'riconosci', multi: false,
         domanda: 'Senti qualcosa di forte e confuso, tutto insieme. Che cosa fai con quel groviglio?',
         fonte: F + 'gruppo di Attivazione Emotiva: alfabetizzazione emotiva; corpo, pensiero e comportamento',
-        get: { vai: 'check', testo: 'Segna emozioni e corpo nel check-in del Diario GET' },
+        get: { vai: 'check', testo: 'Segna emozioni e corpo nel check-in di Lunario' },
         opzioni: [
           { testo: 'Lo chiamo «sto male» e basta.', tag: 'trattiene', spiegazione: 'Un nome solo copre tutto, come un calderone. Spesso un’emozione molto intensa nasconde le altre: sotto la rabbia può esserci paura, sotto la tristezza delusione. Chiediti: «e sotto, c’è altro?». Trovare nomi più precisi si chiama alfabetizzazione emotiva, e rende ciò che senti più maneggevole.' },
           { testo: 'Faccio di tutto per non sentirlo.', tag: 'evita', spiegazione: 'È la paura delle emozioni: quando arrivano sempre troppo forti, viene naturale tenerle lontane. Il costo è che meno le conosci, più spaventano. Non serve buttarsi dentro: basta un contatto breve, in un momento protetto, e poi tornare a qualcosa di calmo.' },
@@ -172,7 +172,7 @@ window.Marsa = window.Marsa || {};
         id: 'mentalizzare-b1', tipo: 'riconosci', multi: false,
         domanda: 'Entri in una stanza e una persona ha un’espressione strana. In un attimo «sai» che cosa pensa di te. E poi?',
         fonte: F + 'mentalizzazione e ipermentalizzazione',
-        get: { vai: 'guida/emozioni', testo: 'Approfondisci nella Guida del Diario GET: «Emozioni e disregolazione»' },
+        get: { vai: 'guida/emozioni', testo: 'Approfondisci nella Guida di Lunario: «Emozioni e disregolazione»' },
         opzioni: [
           { testo: 'Ne sono sicura: ce l’ha con me.', tag: 'certezza', spiegazione: 'Tante persone molto sensibili colgono davvero segnali minimi sul volto degli altri: è una capacità reale. Il passo in più, cioè attribuire un pensiero preciso senza averne le prove, si chiama ipermentalizzazione. Il segnale che hai visto è vero; il suo significato, per ora, è un’ipotesi.' },
           { testo: 'Le chiedo subito che cos’ha, più volte.', tag: 'agisce', spiegazione: 'Chiedere è la mossa giusta; l’urgenza di chiedere subito e ancora nasce dal bisogno di spegnere il dubbio. Una domanda sola, quando la tensione è scesa un po’, ottiene risposte migliori.' },
@@ -222,7 +222,7 @@ window.Marsa = window.Marsa || {};
         id: 'relazioni-b1', tipo: 'riconosci', multi: false,
         domanda: 'Ti invitano a una serata con persone che conosci poco. L’idea ti mette in ansia. Che cosa fai?',
         fonte: F + 'evitamento; gruppo di Pianificazione: supporto sociale ed esposizione graduale',
-        get: { vai: 'pian', testo: 'Prepara questa situazione nella Pianificazione del Diario GET' },
+        get: { vai: 'pian', testo: 'Prepara questa situazione nella Pianificazione di Lunario' },
         opzioni: [
           { testo: 'Dico di sì per non deludere, e poi sto male.', tag: 'cede', spiegazione: 'Il sì detto per paura del giudizio ti lascia sola con l’ansia. Prima di rispondere puoi chiederti che cosa ti serve per andarci (un orario, una persona, una via d’uscita), o se questa volta è meglio un no gentile.' },
           { testo: 'Dico di sì e disdico all’ultimo.', tag: 'chiude', spiegazione: 'Disdire dà un sollievo immediato, ed è per questo che l’evitamento si rinforza: tende ad allargarsi a macchia d’olio, e ogni rinuncia conferma l’idea di non farcela. Non si rompe con la forza: si rompe con gradini più bassi.' },
@@ -256,7 +256,7 @@ window.Marsa = window.Marsa || {};
         id: 'relazioni-b4', tipo: 'kit', multi: true,
         domanda: 'Devi affrontare una conversazione difficile. Come puoi prepararti? Spunta ciò che vuoi provare.',
         fonte: F + 'gruppo di Pianificazione: role-playing, assertività, pro e contro, supporto sociale',
-        get: { vai: 'guida/relazioni', testo: 'Approfondisci nella Guida del Diario GET: «Strategie interpersonali»' },
+        get: { vai: 'guida/relazioni', testo: 'Approfondisci nella Guida di Lunario: «Strategie interpersonali»' },
         opzioni: [
           { testo: 'La provo prima, a voce, da sola o con qualcuno.', tag: 'chiede', spiegazione: 'Provare le parole ad alta voce le rende più tue, e mostra dove ti blocchi. Se la provi con qualcuno, chiedigli di fare la parte dell’altra persona.' },
           { testo: 'Mi metto per un minuto al posto dell’altra persona.', tag: 'chiede', spiegazione: 'Che cosa potrebbe provare, che cosa teme, che cosa le serve? Non per darle ragione: per arrivare alla conversazione con una mappa più completa.' },
@@ -274,7 +274,7 @@ window.Marsa = window.Marsa || {};
         id: 'disagio-b1', tipo: 'riconosci', multi: false,
         domanda: 'Parte un pensiero, poi un altro, e a ogni giro la tensione sale. A un certo punto vorresti solo spegnere tutto. Che cosa succede, di solito?',
         fonte: F + 'cascata emotiva, rimuginio e funzione regolatoria dei comportamenti',
-        get: { vai: 'guida/corpo', testo: 'Approfondisci nella Guida del Diario GET: «Corpo e sistema nervoso»' },
+        get: { vai: 'guida/corpo', testo: 'Approfondisci nella Guida di Lunario: «Corpo e sistema nervoso»' },
         opzioni: [
           { testo: 'Cerco la scorciatoia che spegne tutto subito.', tag: 'impulso', crisi: true, spiegazione: 'La cascata funziona come un interruttore bloccato su «acceso»: il gesto che spegne attira perché, per un momento, spegne davvero. Non è follia né debolezza: è un corpo che cerca sollievo. Il costo però arriva dopo. Esistono interruttori che costano meno: il respiro lento, qualche passo, un oggetto da stringere tra le mani.' },
           { testo: 'Stringo i denti e aspetto, da sola.', tag: 'resiste', spiegazione: 'Reggere così richiede una forza enorme, e a volte funziona. Ma aspettare ferma lascia la cascata libera di girare. Dare al corpo qualcosa da fare, o a una persona la possibilità di esserci, fa scendere la tensione prima.' },
@@ -286,7 +286,7 @@ window.Marsa = window.Marsa || {};
         id: 'disagio-b2', tipo: 'riconosci', multi: false,
         domanda: 'C’è stato un momento duro e, stavolta, non è andata come le altre volte. Come lo guardi, adesso?',
         fonte: F + 'gruppo focalizzato sulla Crisi: la «crisi sventata»',
-        get: { vai: 'crisi', testo: 'Annotala come crisi sventata nella Scheda Crisi del Diario GET' },
+        get: { vai: 'crisi', testo: 'Annotala come crisi sventata nella Scheda Crisi di Lunario' },
         opzioni: [
           { testo: 'È stato un caso: non conta.', spiegazione: 'Nel modello GET ha un nome preciso: crisi sventata. Non è un caso: hai usato delle abilità, magari senza accorgertene. Proprio per questo vale la pena guardarla da vicino: ciò che ha funzionato una volta si può ritrovare.' },
           { testo: 'Ho ancora paura: l’urgenza c’era tutta.', tag: 'impulso', spiegazione: 'Sventare una crisi non vuol dire non sentire la spinta: vuol dire averla sentita e non averle obbedito. La paura della prossima volta è comprensibile. Adesso però sai una cosa nuova: l’urgenza, anche fortissima, è passata.' },
@@ -308,7 +308,7 @@ window.Marsa = window.Marsa || {};
         id: 'disagio-b4', tipo: 'kit', multi: true,
         domanda: 'Ripensa a una sera dura. Nelle 24-36 ore prima, che cosa c’era? Spunta ciò che riconosci.',
         fonte: F + 'gruppo focalizzato sulla Crisi: i fattori di vulnerabilità',
-        get: { vai: 'guida/crisi', testo: 'Approfondisci nella Guida del Diario GET: «Capire la crisi»' },
+        get: { vai: 'guida/crisi', testo: 'Approfondisci nella Guida di Lunario: «Capire la crisi»' },
         opzioni: [
           { testo: 'Avevo dormito poco o male.', tag: 'corpo', spiegazione: 'Il sonno è tra i fattori che pesano di più: dopo una notte corta le emozioni arrivano più forti e frenarle è più difficile. Non causa la crisi, ma abbassa la soglia.' },
           { testo: 'Avevo saltato dei pasti o mangiato in modo irregolare.', tag: 'corpo', spiegazione: 'Un corpo a corto di energia reagisce di più e interpreta peggio. Tre pasti a orari simili sono una protezione più concreta di quanto sembri.' },
@@ -359,7 +359,7 @@ window.Marsa = window.Marsa || {};
         id: 'valore-b4', tipo: 'kit', multi: true,
         domanda: 'Guardando gli ultimi mesi, che cosa è cambiato, anche di poco? Spunta ciò che riconosci.',
         fonte: F + 'i segni del cambiamento lungo il percorso',
-        get: { vai: 'guida/recovery', testo: 'Approfondisci nella Guida del Diario GET: «La recovery è un viaggio»' },
+        get: { vai: 'guida/recovery', testo: 'Approfondisci nella Guida di Lunario: «La recovery è un viaggio»' },
         opzioni: [
           { testo: 'Riconosco un po’ prima quando la tensione sale.', tag: 'valida', spiegazione: 'È uno dei cambiamenti più importanti: accorgersene prima vuol dire avere più tempo e più scelte.' },
           { testo: 'Qualche volta ho attraversato un momento duro senza peggiorarlo.', tag: 'valida', spiegazione: 'Ogni volta è una prova concreta che un’altra strada esiste. Contano anche se sono poche.' },

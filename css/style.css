@@ -401,7 +401,7 @@ dialog::backdrop { background: rgba(5,4,10,.7); }
 .litigio-sicurezza b { display: block; margin-bottom: 4px; color: var(--text); }
 .litigio-sicurezza p { margin: 0 0 8px; }
 
-/* Rimandi a Diario GET (sotto una scena e a fine serata) */
+/* Rimandi a Lunario (sotto una scena e a fine serata) */
 .rimando { display: flex; align-items: center; min-height: 44px; margin-top: 12px; font-size: .9rem; font-weight: 600; text-decoration: none; }
 .ponte-get { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .ponte-get .rimando { margin-top: 4px; }

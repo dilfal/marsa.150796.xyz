@@ -395,8 +395,8 @@
   /* tutte le domande di un tema, di entrambe le serie: per il diario, il riepilogo e le risposte sensibili */
   function tutteLeScene(P, id) { return P.scene.concat(sceneB(id) || []); }
   function tutteLeDomande(P, id) { return tutteLeScene(P, id).concat([P.chiusura]); }
-  /* Rimandi a Diario GET, che ha già Scheda Crisi, Pianificazione, check-in e Guida: qui non si rifanno. */
-  var DIARIO_GET = 'https://diario-get.150796.xyz/';
+  /* Rimandi a Lunario, che ha già Scheda Crisi, Pianificazione, check-in e Guida: qui non si rifanno. */
+  var DIARIO_GET = 'https://lunario.150796.xyz/';
   function rimandoGet(vai, testo) {
     if (!/^(crisi|pian|check|guida\/[a-z]+)$/.test(vai || '')) return null;
     return h('a', { class: 'rimando', href: DIARIO_GET + '#' + vai, target: '_blank', rel: 'noopener', text: testo + ' ↗' });
@@ -560,7 +560,7 @@
 
   /* L’Arrivo è una schermata sola, con una domanda sola (dalla v1.18): la tensione, che serve a capire se stasera
      è dura e a confrontare il prima e il dopo. Emozioni, corpo, bisogno, giornata e sonno non si chiedono più
-     (il check-in lo fa già Diario GET); le risposte delle vecchie serate restano leggibili nel diario. */
+     (il check-in lo fa già Lunario); le risposte delle vecchie serate restano leggibili nel diario. */
   function disegnaArrivo() {
     var AR = A.Arrivo;
     intestazione().forEach(function (e) { if (e) radice.appendChild(e); });
@@ -1047,13 +1047,13 @@
       h('button', { class: 'btn', type: 'button', text: testoAvanti, onclick: function () { vaiPasso(avanti); } }));
   }
 
-  /* Un solo rimando a Diario GET a fine serata, e solo quando la tensione non è alta:
+  /* Un solo rimando a Lunario a fine serata, e solo quando la tensione non è alta:
      la sera in cui la tensione è scesa, la crisi sventata; prima e dopo il fine settimana, la Pianificazione. */
   function ponteGet(t, lp, ld) {
     var r = null;
-    if (lp === 2 && ld !== null && ld < 2) r = ['crisi', 'Se oggi hai attraversato un momento duro senza peggiorarlo, nel modello GET si chiama «crisi sventata»: vale la pena annotarla.', 'Apri la Scheda Crisi del Diario GET'];
-    else if (S.oggi && (t.id === 'relazioni' || t.id === 'disagio')) r = ['pian', 'Il fine settimana è vicino: prepararlo adesso, con calma, rende più leggeri i momenti che temi.', 'Apri la Pianificazione del Diario GET'];
-    else if (S.oggi && t.id === 'base') r = ['pian', 'Com’è andato il fine settimana rispetto a ciò che avevi previsto? Guardarlo aiuta a preparare il prossimo.', 'Apri la Pianificazione del Diario GET'];
+    if (lp === 2 && ld !== null && ld < 2) r = ['crisi', 'Se oggi hai attraversato un momento duro senza peggiorarlo, nel modello GET si chiama «crisi sventata»: vale la pena annotarla.', 'Apri la Scheda Crisi di Lunario'];
+    else if (S.oggi && (t.id === 'relazioni' || t.id === 'disagio')) r = ['pian', 'Il fine settimana è vicino: prepararlo adesso, con calma, rende più leggeri i momenti che temi.', 'Apri la Pianificazione di Lunario'];
+    else if (S.oggi && t.id === 'base') r = ['pian', 'Com’è andato il fine settimana rispetto a ciò che avevi previsto? Guardarlo aiuta a preparare il prossimo.', 'Apri la Pianificazione di Lunario'];
     return r ? h('div', { class: 'ponte-get' }, h('p', { class: 'small', text: r[1] }), rimandoGet(r[0], r[2])) : null;
   }
   function disegnaFatto() {
@@ -2041,7 +2041,7 @@
     busta: { chiusa: 'La busta di {nome} per questo giorno è ancora chiusa.', oggi: 'C’è una busta per te, oggi.', oggiLei: '{nome} ti ha lasciato una busta per oggi.', passata: 'C’è una busta, ancora da aprire.', passataLei: 'C’è una busta di {nome}, ancora da aprire.', apri: 'Apri la busta', sos: 'Una busta di {nome} per quando è dura' },
     fineSettimana: {
       titolo: 'Prima del fine settimana', testo: 'Nel modello GET il fine settimana e il tempo vuoto sono i momenti più delicati.',
-      rimando: 'Pianifica sabato e domenica in Diario GET', sogliaTitolo: 'Com’è la tua soglia stasera?', sogliaIntro: ''
+      rimando: 'Pianifica sabato e domenica in Lunario', sogliaTitolo: 'Com’è la tua soglia stasera?', sogliaIntro: ''
     },
     ritorno: '{nome} torna {quando}.',
     dopo: 'Le buste che hai aperto restano qui, da rileggere quando vuoi.'
@@ -2185,7 +2185,7 @@
     if (t) box.appendChild(h('p', { class: 'lont-tappa' }, h('b', { text: t.ora + ' · ' }), t.testo, h('span', { class: 'lont-ora-it', text: ' · ora italiana' })));
     return box;
   }
-  /* il venerdì, nel periodo: Pianificazione di Diario GET per il fine settimana; solo il primo venerdì anche le quattro voci della soglia (da guardare, niente da compilare) */
+  /* il venerdì, nel periodo: Pianificazione di Lunario per il fine settimana; solo il primo venerdì anche le quattro voci della soglia (da guardare, niente da compilare) */
   function lontFineSettimana(pk, now) {
     var v = LO.venerdi(pk, now);
     if (!v) return null;

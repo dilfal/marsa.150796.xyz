@@ -296,7 +296,7 @@ window.Marsa.SereRitorno = [
     ],
     campo: { etichetta: 'Mi aspettavo… ed è successo…', aiuto: 'Un’aspettativa, e accanto che cosa è andato davvero così.' },
     fonte: 'Marsha Linehan, DBT Skills Training Handouts: verificare i fatti',
-    get: { vai: 'guida/trappole', testo: 'Rileggi le trappole di pensiero nella Guida di Diario GET: quale ti ha fatto compagnia, in questi giorni?' }
+    get: { vai: 'guida/trappole', testo: 'Rileggi le trappole di pensiero nella Guida di Lunario: quale ti ha fatto compagnia, in questi giorni?' }
   },
   {
     titolo: 'Ritrovare il ritmo',
@@ -315,7 +315,7 @@ window.Marsa.SereRitorno = [
     ],
     campo: { etichetta: 'La mia richiesta piccola, per i prossimi giorni', aiuto: 'Descrivo, dico che cosa sento, chiedo una cosa sola.' },
     fonte: 'Marsha Linehan, DBT Skills Training Handouts: efficacia interpersonale (DEAR MAN); il modello dei Gruppi Esperienziali Terapeutici',
-    get: { vai: 'pian', testo: 'Pianifica la settimana in Diario GET: sonno, pasti, gruppo e una cosa tua.' }
+    get: { vai: 'pian', testo: 'Pianifica la settimana in Lunario: sonno, pasti, gruppo e una cosa tua.' }
   }
 ];
 
@@ -333,7 +333,7 @@ window.Marsa.LontananzaTesti = {
   fineSettimana: {
     titolo: 'Prima del fine settimana',
     testo: 'Nel modello GET il fine settimana e il tempo vuoto sono i momenti più delicati: senza gli impegni della settimana, la mancanza di {nome} trova più spazio. Prepararsi prima aiuta più che improvvisare poi.',
-    rimando: 'Pianifica sabato e domenica in Diario GET',
+    rimando: 'Pianifica sabato e domenica in Lunario',
     sogliaTitolo: 'Com’è la tua soglia stasera?',
     sogliaIntro: 'La soglia è quanto reggi prima che un’emozione ti travolga, e si abbassa con i fattori di vulnerabilità. Guarda queste quattro voci, senza compilare niente: dove senti la soglia più bassa, fai la piccola azione accanto.',
     soglia: [
