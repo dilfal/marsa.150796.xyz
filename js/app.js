@@ -2046,7 +2046,7 @@
     ritorno: '{nome} torna {quando}.',
     dopo: 'Le buste che hai aperto restano qui, da rileggere quando vuoi.'
   };
-  function lontPacchetto() { return LO ? LO.unisciSpeciali(LO.pulisci(load(K.lontananza, null))) : null; }
+  function lontPacchetto() { return LO ? LO.pulisci(load(K.lontananza, null)) : null; }
   function lontAperte() { return LO ? LO.pulisciAperte(load(K.lontananzaAperte, [])) : []; }
   function lontNote() { return LO ? LO.pulisciNote(load(K.lontananzaNote, {})) : {}; }
   try { localStorage.removeItem(K.raccontare); } catch (e) { /* niente */ }   /* chiave di una versione tolta */
@@ -2133,16 +2133,16 @@
   }
   /* testo, audio e video sono la voce di lei; la nota è di Marsa (psicoeducativa), sotto i media, con la sua etichetta */
   /* l'immagine in testa alla busta aperta: a tutta larghezza, decorativa, senza caricamento pigro (dentro i dialog il lazy non funziona su iPhone) */
-  function lontImmagine(nome, urls) {
+  function lontImmagine(nome, urls, proporzioni) {
     var box = h('div', { class: 'fascia fascia-piccola lont-immagine', 'aria-hidden': 'true' }), img = h('img', { alt: '', width: '1200', height: '600', decoding: 'async' });
     box.appendChild(img);
-    if (/^img\//.test(nome)) { box.style.aspectRatio = '4 / 3'; img.addEventListener('error', function () { box.hidden = true; }); img.src = nome; return box; }   /* immagine del sito (buste speciali), non da IndexedDB */
+    if (proporzioni === '4:3') box.style.aspectRatio = '4 / 3';
     lontCarica(nome, urls, img, box, 'immagine');
     return box;
   }
-  function lontContenuto(testoBusta, audio, video, urls, nota, immagine, dettagli) {
+  function lontContenuto(testoBusta, audio, video, urls, nota, immagine, dettagli, proporzioni) {
     var box = h('div', { class: 'lont-contenuto' });
-    if (immagine) box.appendChild(lontImmagine(immagine, urls));
+    if (immagine) box.appendChild(lontImmagine(immagine, urls, proporzioni));
     if (testoBusta) box.appendChild(h('div', { class: 'lont-testo', text: testoBusta }));
     if (dettagli && dettagli.voci && dettagli.voci.length) {
       var ul = h('ul');
@@ -2158,7 +2158,7 @@
   function lontBusta(pk, b, aperte, now, urls, ridisegna) {
     var st = LO.statoBusta(pk, b.data, aperte, now), T = lontTesti();
     var box = h('div', { class: 'lont-busta lont-' + st }, h('p', { class: 'sotto', text: dataLunga(b.data) }));
-    if (st === 'aperta') { box.appendChild(lontContenuto(b.testo, b.audio, b.video, urls, b.nota, b.immagine, b.dettagli)); return box; }
+    if (st === 'aperta') { box.appendChild(lontContenuto(b.testo, b.audio, b.video, urls, b.nota, b.immagine, b.dettagli, b.proporzioni)); return box; }
     /* con la sola nota il testo non nomina lei: non è un messaggio suo */
     /* il testo «per un altro giorno» è solo per le buste future; oggi e nei giorni passati una riga calda, con il nome solo se c'è la voce di lei */
     var lei = !LO.soloNota(b);

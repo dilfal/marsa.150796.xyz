@@ -10,6 +10,8 @@
   var SEGNALI = ['buono', 'poco', 'nessuno'];
   var MAX_ROTTA = 60, MAX_BUSTE = 60, MAX_TAPPE = 24, MAX_APERTE = 400, MAX_NOTE = 400;
   var MAX_NOTA_BUSTA = 1200, MAX_TESTO = 4000, MAX_NOTA = 2000;
+  var MAX_VOCI = 12, MAX_VOCE = 500;           /* elenco facoltativo di una busta («dettagli») */
+  var PROPORZIONI = ['4:3'];                   /* formato dell'immagine diverso da quello solito (2:1) */
   var MAX_INTESTAZIONE = 2 * 1024 * 1024;     /* intestazione del contenitore .marsa */
   var MAX_JSON = 2 * 1024 * 1024;             /* pacchetto di solo JSON */
   var DB_NOME = 'marsa-lontananza', DB_STORE = 'media';
@@ -65,6 +67,12 @@
     var s = { testo: testo(raw.testo, MAX_TESTO), nota: testo(raw.nota, MAX_NOTA_BUSTA), audio: nomeFile(raw.audio), video: nomeFile(raw.video), immagine: nomeFile(raw.immagine) };
     return s.testo || s.nota || s.audio || s.video ? s : null;
   }
+  /* elenco facoltativo di una busta: { titolo, voci[] }; senza voci valide → null */
+  function pulisciDettagli(raw) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.voci)) return null;
+    var voci = raw.voci.map(function (v) { return testo(v, MAX_VOCE); }).filter(Boolean).slice(0, MAX_VOCI);
+    return voci.length ? { titolo: testo(raw.titolo, 120), voci: voci } : null;
+  }
   /* il pacchetto intero; qualunque cosa non quadri → null (la funzione resta spenta) */
   function pulisci(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.formato !== FORMATO) return null;
@@ -85,6 +93,9 @@
       if (!b || typeof b !== 'object' || buste.length >= MAX_BUSTE || gg(b.data) === null || visti[b.data]) return;
       var x = { data: b.data, testo: testo(b.testo, MAX_TESTO), nota: testo(b.nota, MAX_NOTA_BUSTA), audio: nomeFile(b.audio), video: nomeFile(b.video), immagine: nomeFile(b.immagine) };
       if (ora(b.ora) !== null) x.ora = b.ora;
+      if (PROPORZIONI.indexOf(b.proporzioni) >= 0) x.proporzioni = b.proporzioni;
+      var det = pulisciDettagli(b.dettagli);
+      if (det) x.dettagli = det;
       if (!x.testo && !x.nota && !x.audio && !x.video) return;   /* una busta vuota non esiste */
       visti[b.data] = 1;
       buste.push(x);
@@ -140,23 +151,6 @@
   function oraBusta(b) {
     var o = ora(b && b.ora);
     return o === null ? '' : 'alle ' + (o % 60 ? oraTesto(o) : pad(Math.floor(o / 60)));
-  }
-  /* le buste speciali scritte nel codice (v1.34): si uniscono al pacchetto importato, senza reimportarlo */
-  var SPECIALI = [{ data: '2026-12-15', ora: '19:00', testo: '(testo nel pacchetto privato)', nota: '', audio: null, video: null, immagine: 'img/buste/rimossa.webp', dettagli: { titolo: 'Cosa c’è nel pacchetto', voci: ['(voce nel pacchetto privato)', '(voce nel pacchetto privato)', '(voce nel pacchetto privato)', '(voce nel pacchetto privato)', '(voce nel pacchetto privato)'] } }];
-  function unisciSpeciali(pk) {
-    if (!pk) return pk;
-    SPECIALI.forEach(function (sp) {
-      if (sp.data < pk.inizio.slice(0, 10)) return;   /* prima dell'inizio del pacchetto non ha senso (e diventerebbe la «prima busta») */
-      var i = -1;
-      pk.buste.forEach(function (b, k) { if (b.data === sp.data) i = k; });
-      if (i < 0) pk.buste.push(Object.assign({}, sp));
-      else {   /* il pacchetto ha già una busta di quel giorno: non si sostituisce, si tiene il suo testo e si aggiunge la speciale */
-        var b = pk.buste[i];
-        pk.buste[i] = Object.assign({}, b, { ora: sp.ora, immagine: b.immagine || sp.immagine, dettagli: b.dettagli || sp.dettagli, testo: b.testo ? b.testo + '\n\n' + sp.testo : sp.testo });
-      }
-    });
-    pk.buste.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
-    return pk;
   }
   /* 'aperta' · 'da-aprire' (si può aprire adesso) · 'futura' (solo la data) */
   function statoBusta(pk, d, aperte, now) {
@@ -387,7 +381,7 @@
     FORMATO: FORMATO, MAX_NOTA: MAX_NOTA,
     gg: gg, data: data, ora: ora, momento: momento, adesso: adesso,
     pulisci: pulisci, pulisciAperte: pulisciAperte, pulisciNote: pulisciNote,
-    fase: fase, nelPeriodo: nelPeriodo, bustaDel: bustaDel, apribile: apribile, oraBusta: oraBusta, unisciSpeciali: unisciSpeciali, statoBusta: statoBusta, soloNota: soloNota, giornoSettimana: giornoSettimana, venerdi: venerdi, rottaDi: rottaDi,
+    fase: fase, nelPeriodo: nelPeriodo, bustaDel: bustaDel, apribile: apribile, oraBusta: oraBusta, statoBusta: statoBusta, soloNota: soloNota, giornoSettimana: giornoSettimana, venerdi: venerdi, rottaDi: rottaDi,
     oraLi: oraLi, tappaInCorso: tappaInCorso, indiceSera: indiceSera, indiceRitorno: indiceRitorno, avviso: avviso, nomiMedia: nomiMedia,
     leggiContenitore: leggiContenitore, salvaMedia: salvaMedia, leggiMedia: leggiMedia, migraMedia: migraMedia, illeggibili: ILLEGGIBILI, svuotaMedia: svuotaMedia, eliminaDB: eliminaDB
   };
